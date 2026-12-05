@@ -1,4 +1,7 @@
+
+
 <!DOCTYPE html>
+
 <html lang="en">
 
 <head>
@@ -9,43 +12,63 @@
 
 <title>Shop | Venes Collection</title>
 
-<meta
-name="description"
-content="Shop Venes Collection — fashion, bags, shoes and accessories."
->
+<meta name="description" content="Discover contemporary fashion at Venes Collection.">
 
 <link rel="stylesheet" href="style.css">
 
-</head>
+<style>
 
+.catalogue-note {
+
+  max-width: 760px;
+
+  margin: -18px auto 30px;
+
+  padding: 0 20px;
+
+  text-align: center;
+
+  color: #777;
+
+  font-size: 12px;
+
+  line-height: 1.6;
+
+}
+
+.product-tag {
+
+  display: inline-block;
+
+  margin-bottom: 7px;
+
+  font-size: 9px;
+
+  letter-spacing: 1.3px;
+
+  color: #8a6d46;
+
+  text-transform: uppercase;
+
+}
+
+</style>
+
+</head>
 
 <body>
 
-
 <header class="header">
 
-<button
-class="menu-toggle"
-aria-label="Open menu"
->
-☰
-</button>
-
+<button class="menu-toggle" aria-label="Open menu">☰</button>
 
 <a href="index.html" class="brand">
 
-<img
-src="venes-logo.jpg"
-alt="Venes Collection"
->
+<img src="venes-logo.jpg" alt="Venes Collection">
 
 </a>
 
-
-<nav
-class="navigation"
-id="mobile-navigation"
->
+<nav class="navigation" id="mobile-navigation">
 
 <a href="index.html">HOME</a>
 
@@ -59,133 +82,71 @@ id="mobile-navigation"
 
 </nav>
 
-
 <div class="header-icons">
 
-<button aria-label="Search">
-⌕
-</button>
+<button aria-label="Search">⌕</button>
 
-<button aria-label="Account">
-♙
-</button>
+<button aria-label="Account">♙</button>
 
-<button aria-label="Shopping Bag">
-♧
-</button>
+<button aria-label="Shopping Bag">♧</button>
 
 </div>
 
 </header>
 
-
-
 <main>
-
 
 <section class="shop-intro">
 
-<h1>
-SHOP VENES COLLECTION
-</h1>
+<p class="eyebrow">THE VENES EDIT</p>
 
-<p>
-Discover our latest fashion, bags, shoes and accessories.
-</p>
+<h1>SHOP THE COLLECTION</h1>
+
+<p>Considered pieces. Everyday confidence. Discover styles selected for your wardrobe.</p>
 
 </section>
 
+<p class="catalogue-note">
 
+Preview catalogue: product photos and prices are samples and will be replaced with confirmed stock details.
 
-<div class="categories">
+</p>
 
-<button
-class="category active"
-data-category="all"
->
-ALL
-</button>
+<div class="categories" aria-label="Filter products">
 
+<button class="category active" data-category="all">ALL</button>
 
-<button
-class="category"
-data-category="clothing"
->
-CLOTHING
-</button>
+<button class="category" data-category="men">MEN</button>
 
+<button class="category" data-category="women">WOMEN</button>
 
-<button
-class="category"
-data-category="shoes"
->
-SHOES
-</button>
-
-
-<button
-class="category"
-data-category="bags"
->
-BAGS
-</button>
-
-
-<button
-class="category"
-data-category="accessories"
->
-ACCESSORIES
-</button>
+<button class="category" data-category="unisex">UNISEX</button>
 
 </div>
 
+<section class="products" aria-label="Sample products">
 
-
-<section class="products">
-
-
-<!-- =====================================================
-PRODUCT 1 — SHOES
-===================================================== -->
-
-<article
-class="product-card"
-data-category="shoes"
->
+<article class="product-card" data-category="men">
 
 <div class="product-image">
 
-<img
-src="IMG_0075.jpeg"
-alt="Venes Blue Sandals"
->
+<img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85" alt="Classic oversized tee">
 
 </div>
-
 
 <div class="product-details">
 
-<h3>
-Venes Blue Sandals
-</h3>
+<span class="product-tag">Men · Sample</span>
 
-<p class="price">
-GH₵ 120
-</p>
+<h3>Classic Oversized Tee</h3>
 
+<p class="price">GH₵ 180</p>
 
 <div class="product-bottom">
 
-<div class="rating">
-★★★★★
-<span>(New)</span>
-</div>
+<div class="rating">NEW <span>Sample item</span></div>
 
-
-<button class="bag-button">
-♧
-</button>
+<button class="bag-button" aria-label="Add Classic Oversized Tee to bag">♧</button>
 
 </div>
 
@@ -193,49 +154,27 @@ GH₵ 120
 
 </article>
 
-
-
-<!-- =====================================================
-PRODUCT 2 — CLOTHING
-===================================================== -->
-
-<article
-class="product-card"
-data-category="clothing"
->
+<article class="product-card" data-category="women">
 
 <div class="product-image">
 
-<img
-src="IMG_0077.jpeg"
-alt="Venes Jeans Trouser"
->
+<img src="https://images.unsplash.com/photo-1566206091558-7f218b696731?auto=format&fit=crop&w=900&q=85" alt="Elegant two piece set">
 
 </div>
-
 
 <div class="product-details">
 
-<h3>
-Venes Jeans Trouser
-</h3>
+<span class="product-tag">Women · Sample</span>
 
-<p class="price">
-GH₵ 200
-</p>
+<h3>Elegant Two-Piece Set</h3>
 
+<p class="price">GH₵ 350</p>
 
 <div class="product-bottom">
 
-<div class="rating">
-★★★★★
-<span>(New)</span>
-</div>
+<div class="rating">NEW <span>Sample item</span></div>
 
-
-<button class="bag-button">
-♧
-</button>
+<button class="bag-button" aria-label="Add Elegant Two-Piece Set to bag">♧</button>
 
 </div>
 
@@ -243,49 +182,27 @@ GH₵ 200
 
 </article>
 
-
-
-<!-- =====================================================
-PRODUCT 3 — CLOTHING
-===================================================== -->
-
-<article
-class="product-card"
-data-category="clothing"
->
+<article class="product-card" data-category="unisex">
 
 <div class="product-image">
 
-<img
-src="images/products/puffer-jacket.jpg"
-alt="Venes Puffer Jacket"
->
+<img src="https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=900&q=85" alt="Premium denim jeans">
 
 </div>
-
 
 <div class="product-details">
 
-<h3>
-Venes Puffer Jacket
-</h3>
+<span class="product-tag">Unisex · Sample</span>
 
-<p class="price">
-GH₵ 350
-</p>
+<h3>Premium Denim Jeans</h3>
 
+<p class="price">GH₵ 280</p>
 
 <div class="product-bottom">
 
-<div class="rating">
-★★★★★
-<span>(New)</span>
-</div>
+<div class="rating">NEW <span>Sample item</span></div>
 
-
-<button class="bag-button">
-♧
-</button>
+<button class="bag-button" aria-label="Add Premium Denim Jeans to bag">♧</button>
 
 </div>
 
@@ -293,265 +210,39 @@ GH₵ 350
 
 </article>
 
-
-
-<!-- =====================================================
-PRODUCT 4 — CLOTHING
-===================================================== -->
-
-<article
-class="product-card"
-data-category="clothing"
->
+<article class="product-card" data-category="unisex">
 
 <div class="product-image">
 
-<img
-src="images/products/corduroy-jacket.jpg"
-alt="Venes Corduroy Jacket"
->
+<img src="https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85" alt="Essential hoodie">
 
 </div>
-
 
 <div class="product-details">
 
-<h3>
-Venes Corduroy Jacket
-</h3>
+<span class="product-tag">Unisex · Sample</span>
 
-<p class="price">
-GH₵ 300
-</p>
+<h3>Essential Hoodie</h3>
 
+<p class="price">GH₵ 250</p>
 
 <div class="product-bottom">
 
-<div class="rating">
-★★★★★
-<span>(New)</span>
-</div>
+<div class="rating">NEW <span>Sample item</span></div>
 
-
-<button class="bag-button">
-♧
-</button>
+<button class="bag-button" aria-label="Add Essential Hoodie to bag">♧</button>
 
 </div>
 
 </div>
 
 </article>
-
-
-
-<!-- =====================================================
-PRODUCT 5 — CLOTHING
-===================================================== -->
-
-<article
-class="product-card"
-data-category="clothing"
->
-
-<div class="product-image">
-
-<img
-src="images/products/flannel-shirt.jpg"
-alt="Venes Flannel Shirt"
->
-
-</div>
-
-
-<div class="product-details">
-
-<h3>
-Venes Flannel Shirt
-</h3>
-
-<p class="price">
-GH₵ 180
-</p>
-
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★
-<span>(New)</span>
-</div>
-
-
-<button class="bag-button">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-
-<!-- =====================================================
-PRODUCT 6 — CLOTHING
-===================================================== -->
-
-<article
-class="product-card"
-data-category="clothing"
->
-
-<div class="product-image">
-
-<img
-src="images/products/cargo-pants.jpg"
-alt="Venes Cargo Pants"
->
-
-</div>
-
-
-<div class="product-details">
-
-<h3>
-Venes Cargo Pants
-</h3>
-
-<p class="price">
-GH₵ 220
-</p>
-
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★
-<span>(New)</span>
-</div>
-
-
-<button class="bag-button">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-
-<!-- =====================================================
-PRODUCT 7 — CLOTHING
-===================================================== -->
-
-<article
-class="product-card"
-data-category="clothing"
->
-
-<div class="product-image">
-
-<img
-src="images/products/wide-leg-pants.jpg"
-alt="Venes Wide Leg Pants"
->
-
-</div>
-
-
-<div class="product-details">
-
-<h3>
-Venes Wide Leg Pants
-</h3>
-
-<p class="price">
-GH₵ 240
-</p>
-
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★
-<span>(New)</span>
-</div>
-
-
-<button class="bag-button">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-
-<!-- =====================================================
-PRODUCT 8 — CLOTHING
-===================================================== -->
-
-<article
-class="product-card"
-data-category="clothing"
->
-
-<div class="product-image">
-
-<img
-src="images/products/varsity-jacket.jpg"
-alt="Venes Varsity Jacket"
->
-
-</div>
-
-
-<div class="product-details">
-
-<h3>
-Venes Varsity Jacket
-</h3>
-
-<p class="price">
-GH₵ 320
-</p>
-
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★
-<span>(New)</span>
-</div>
-
-
-<button class="bag-button">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
 
 </section>
 
 </main>
 
-
-
 <script src="script.js"></script>
-
 
 </body>
 
