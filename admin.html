@@ -1,0 +1,175 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venes Collection | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f5f5;color:#171717;font-family:Arial,sans-serif}
+header{background:#111;color:white;padding:22px}
+header h2{margin:0}
+main{max-width:1100px;margin:35px auto;padding:18px}
+.panel{background:white;padding:25px;border-radius:12px;margin-bottom:20px}
+input{display:block;width:100%;padding:14px;margin:12px 0;border:1px solid #ddd;border-radius:6px}
+button{background:#111;color:white;padding:13px 20px;border:0;border-radius:6px;cursor:pointer}
+button:hover{opacity:.8}
+.hidden{display:none}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px}
+.stat{background:#eee;padding:20px;border-radius:8px}
+.stat strong{font-size:28px;display:block;margin-top:10px}
+table{width:100%;border-collapse:collapse;min-width:550px}
+th,td{text-align:left;padding:13px;border-bottom:1px solid #eee}
+.table-wrap{overflow-x:auto}
+.muted{color:#777;font-size:14px}
+#message{margin-top:12px;color:#b00020}
+</style>
+</head>
+<body>
+
+<header>
+<h2>VENES COLLECTION</h2>
+<p>Administrator Dashboard</p>
+</header>
+
+<main>
+<section id="login" class="panel">
+<h2>Admin Login</h2>
+<p class="muted">Sign in to manage your store.</p>
+<input id="email" type="email" placeholder="Admin email">
+<input id="password" type="password" placeholder="Password">
+<button id="loginBtn">Sign In</button>
+<p id="message"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<div class="panel">
+<h2>Welcome to your dashboard</h2>
+<p class="muted">Venes Collection store management</p>
+<button id="refreshBtn">Refresh Dashboard</button>
+<button id="logoutBtn">Sign Out</button>
+</div>
+
+<div class="cards">
+<div class="stat">Products<strong id="productCount">0</strong></div>
+<div class="stat">Orders<strong id="orderCount">0</strong></div>
+<div class="stat">Pending Orders<strong id="pendingCount">0</strong></div>
+</div>
+
+<div class="panel">
+<h2>Products</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Product</th><th>Category</th><th>Price</th></tr></thead>
+<tbody id="productsList"></tbody>
+</table>
+</div>
+</div>
+
+<div class="panel">
+<h2>Recent Orders</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+<tbody id="ordersList"></tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://jnkixefvsojmhflrmwkk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_WLeWAXZHOEaN0WQYCqWMdA_jxAucUi_";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const loginPanel = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+
+async function showDashboard(){
+  const {data:{session}} = await db.auth.getSession();
+
+  if(!session){
+    loginPanel.classList.remove("hidden");
+    dashboard.classList.add("hidden");
+    return;
+  }
+
+  if(session.user.app_metadata?.role !== "admin"){
+    message.textContent = "This account does not have administrator access.";
+    await db.auth.signOut();
+    return;
+  }
+
+  loginPanel.classList.add("hidden");
+  dashboard.classList.remove("hidden");
+  await loadDashboard();
+}
+
+async function loadDashboard(){
+  const {data:products,error:pError} = await db
+    .from("products")
+    .select("name,category,price")
+    .order("created_at",{ascending:false});
+
+  const {data:orders,error:oError} = await db
+    .from("orders")
+    .select("order_number,customer_name,total,status")
+    .order("created_at",{ascending:false})
+    .limit(20);
+
+  if(pError || oError){
+    alert("Could not load dashboard data. Please check your database settings.");
+    return;
+  }
+
+  document.getElementById("productCount").textContent = products.length;
+  document.getElementById("orderCount").textContent = orders.length;
+  document.getElementById("pendingCount").textContent =
+    orders.filter(o=>o.status==="pending").length;
+
+  document.getElementById("productsList").innerHTML =
+    products.map(p=>`<tr><td>${escapeHTML(p.name)}</td><td>${escapeHTML(p.category)}</td><td>GH₵ ${Number(p.price).toFixed(2)}</td></tr>`).join("")
+    || "<tr><td colspan='3'>No products added yet.</td></tr>";
+
+  document.getElementById("ordersList").innerHTML =
+    orders.map(o=>`<tr><td>${escapeHTML(o.order_number)}</td><td>${escapeHTML(o.customer_name)}</td><td>GH₵ ${Number(o.total).toFixed(2)}</td><td>${escapeHTML(o.status)}</td></tr>`).join("")
+    || "<tr><td colspan='4'>No orders recorded yet.</td></tr>";
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+  message.textContent = "";
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  const {error} = await db.auth.signInWithPassword({email,password});
+
+  if(error){
+    message.textContent = error.message;
+    return;
+  }
+
+  await showDashboard();
+});
+
+document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+  await db.auth.signOut();
+  location.reload();
+});
+
+showDashboard();
+</script>
+</body>
+</html>
