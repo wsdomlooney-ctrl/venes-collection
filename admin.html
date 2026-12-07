@@ -5,7 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Venes Collection | Admin</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -44,47 +43,50 @@ button:disabled{opacity:.5;cursor:not-allowed}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-align:top}
 .table-wrap{overflow-x:auto}
+.modal{position:fixed;inset:0;z-index:99999;background:#0009;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-box{background:white;width:100%;max-width:680px;max-height:90vh;overflow-y:auto;border-radius:12px;padding:20px}
+.modal-header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal-header h2{margin:0}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.detail-card{background:#f5f5f5;padding:12px;border-radius:8px;overflow-wrap:anywhere}
+.detail-card p{margin:5px 0}
+.total-line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.total-line.final{font-size:20px;font-weight:bold;border:0}
 @media(max-width:600px){
 .stats{grid-template-columns:1fr 1fr}
 .product{align-items:flex-start}
 .size-row{grid-template-columns:1fr 1fr}
 .size-row button{grid-column:1/-1}
+.detail-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 
 <body>
-
 <header>
 <h1>VENES COLLECTION</h1>
 <p>Store Administration Dashboard</p>
 </header>
 
 <main>
-
 <section id="loginPanel" class="panel">
 <h2>Admin Login</h2>
 <p class="muted">Sign in with your authorised administrator account.</p>
-
 <label>Email Address</label>
 <input id="email" type="email" placeholder="Enter admin email">
-
 <label>Password</label>
 <input id="password" type="password" placeholder="Enter password">
-
 <button id="loginButton" onclick="login()">Login</button>
 <div id="loginMessage" class="message hidden"></div>
 </section>
 
 <section id="dashboard" class="hidden">
-
 <div class="panel">
 <div class="actions" style="justify-content:space-between;align-items:center">
 <h2 style="margin:0">Dashboard</h2>
 <button class="secondary" onclick="logout()">Logout</button>
 </div>
 <div id="dashboardMessage" class="message hidden"></div>
-
 <div class="stats">
 <div class="stat">Products<strong id="productCount">0</strong></div>
 <div class="stat">Active Products<strong id="activeCount">0</strong></div>
@@ -94,65 +96,43 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 
 <div class="panel" id="productFormPanel">
 <h2 id="formTitle">Add New Product</h2>
-
 <form id="productForm" onsubmit="saveProduct(event)">
-
 <label>Product Name *</label>
 <input id="productName" required placeholder="e.g. Classic Shirt">
-
 <label>Category *</label>
 <select id="category" required>
 <option value="">Choose category</option>
-<option>Shirts</option>
-<option>T-Shirts</option>
-<option>Jeans</option>
-<option>Trousers</option>
-<option>Hoodies</option>
-<option>Shoes</option>
-<option>Bags</option>
-<option>Accessories</option>
-<option>Other</option>
+<option>Shirts</option><option>T-Shirts</option><option>Jeans</option>
+<option>Trousers</option><option>Hoodies</option><option>Shoes</option>
+<option>Bags</option><option>Accessories</option><option>Other</option>
 </select>
-
 <label>Price (GH₵) *</label>
 <input id="price" type="number" min="0" step="0.01" required placeholder="300">
-
 <label>Compare-at Price (GH₵)</label>
 <input id="comparePrice" type="number" min="0" step="0.01" placeholder="Optional">
-
 <label>Description</label>
 <textarea id="description" placeholder="Describe the product"></textarea>
-
 <label>Upload Product Photo</label>
 <input id="imageFile" type="file" accept="image/*">
-<p class="muted small">Choose a photo from your iPad. Maximum file size: 5 MB.</p>
-
+<p class="muted small">Maximum file size: 5 MB.</p>
 <label>Or use an Image URL (optional)</label>
 <input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
-
 <div id="imagePreview" class="hidden" style="margin-top:12px">
 <img id="previewImage" alt="Product preview" style="max-width:150px;max-height:150px;object-fit:cover;border-radius:8px">
 </div>
-
 <label style="display:flex;gap:8px;align-items:center">
 <input id="isActive" type="checkbox" checked style="width:auto">
 Product is active and visible
 </label>
-
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
 <h3 style="font-size:16px">Sizes and Stock</h3>
 <button type="button" class="secondary" onclick="addSizeRow()">+ Add Size</button>
 </div>
-
-<p class="muted small">Add each available size and its stock quantity. Use a size such as One Size for products without clothing sizes.</p>
-
+<p class="muted small">Add available sizes and stock. Use One Size for products without clothing sizes.</p>
 <div id="sizesContainer"></div>
-
 <div id="productMessage" class="message hidden"></div>
-
 <button id="saveButton" type="submit">Save Product</button>
 <button type="button" class="secondary" onclick="resetForm()">Clear Form</button>
-
 </form>
 </div>
 
@@ -164,87 +144,66 @@ Product is active and visible
 
 <div class="panel">
 <h2>Recent Orders</h2>
-<p class="muted small">Orders currently recorded in your Supabase orders table.</p>
+<p class="muted small">Select View Order to inspect and manage a customer's order.</p>
 <div id="ordersMessage" class="message hidden"></div>
 <div id="ordersList"><p class="muted">Loading orders...</p></div>
 </div>
-
 </section>
 </main>
 
+<div id="orderDetailsModal" class="modal">
+<div class="modal-box">
+<div class="modal-header">
+<h2>Order Details</h2>
+<button class="secondary" onclick="closeOrderDetails()">Close</button>
+</div>
+<div id="orderDetailsContent">Loading...</div>
+</div>
+</div>
+
 <script>
-const SUPABASE_URL = "https://jnkixefvsojmhflrmwkk.supabase.co";
-const SUPABASE_KEY = "sb_publishable_WLeWAXZHOEaN0WQYCqWMdA_jxAucUi_";
+const SUPABASE_URL="https://jnkixefvsojmhflrmwkk.supabase.co";
+const SUPABASE_KEY="sb_publishable_WLeWAXZHOEaN0WQYCqWMdA_jxAucUi_";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentProducts=[];
+let editingProductId=null;
+let activeOrderId=null;
 
-let currentProducts = [];
-let editingProductId = null;
-
-function newId(){
-  return crypto.randomUUID();
-}
+function newId(){return crypto.randomUUID()}
 
 function showMessage(id,message,type=""){
   const el=document.getElementById(id);
   el.textContent=message;
   el.className="message";
-  if(type) el.classList.add(type);
+  if(type)el.classList.add(type);
   el.classList.remove("hidden");
 }
 
-function hideMessage(id){
-  document.getElementById(id).classList.add("hidden");
-}
+function hideMessage(id){document.getElementById(id).classList.add("hidden")}
 
 function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,function(char){
-    return {
-      "&":"&amp;",
-      "<":"&lt;",
-      ">":"&gt;",
-      '"':"&quot;",
-      "'":"&#039;"
-    }[char];
-  });
+  return String(value??"").replace(/[&<>"']/g,char=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[char]));
 }
 
-function money(value){
-  return "GH₵"+Number(value || 0).toFixed(2);
-}
+function money(value){return "GH₵"+Number(value||0).toFixed(2)}
 
 async function login(){
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
   const button=document.getElementById("loginButton");
-
-  if(!email || !password){
-    showMessage("loginMessage","Enter your email and password.","error");
-    return;
-  }
-
-  button.disabled=true;
-  button.textContent="Signing in...";
-  hideMessage("loginMessage");
-
+  if(!email||!password){showMessage("loginMessage","Enter your email and password.","error");return}
+  button.disabled=true;button.textContent="Signing in...";hideMessage("loginMessage");
   const {data,error}=await db.auth.signInWithPassword({email,password});
-
-  button.disabled=false;
-  button.textContent="Login";
-
-  if(error){
-    showMessage("loginMessage",error.message,"error");
-    return;
-  }
-
-  const role=data.user?.app_metadata?.role;
-
-  if(role!=="admin"){
+  button.disabled=false;button.textContent="Login";
+  if(error){showMessage("loginMessage",error.message,"error");return}
+  if(data.user?.app_metadata?.role!=="admin"){
     await db.auth.signOut();
     showMessage("loginMessage","Access denied. This account does not have administrator permission.","error");
     return;
   }
-
   await openDashboard();
 }
 
@@ -257,75 +216,43 @@ async function logout(){
 async function openDashboard(){
   const {data}=await db.auth.getSession();
   const user=data.session?.user;
-
-  if(!user || user.app_metadata?.role!=="admin"){
+  if(!user||user.app_metadata?.role!=="admin"){
     document.getElementById("dashboard").classList.add("hidden");
     document.getElementById("loginPanel").classList.remove("hidden");
     return;
   }
-
   document.getElementById("loginPanel").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
-
   await loadDashboard();
 }
 
 async function loadDashboard(){
-  await Promise.all([
-    loadProducts(),
-    loadOrders()
-  ]);
+  await Promise.all([loadProducts(),loadOrders()]);
 }
 
 function addSizeRow(size="",stock=""){
-  const container=document.getElementById("sizesContainer");
   const row=document.createElement("div");
   row.className="size-row";
-
   row.innerHTML=`
-    <div>
-      <label>Size</label>
-      <input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M">
-    </div>
-    <div>
-      <label>Stock quantity</label>
-      <input class="stockValue" type="number" min="0" step="1" value="${escapeHTML(stock)}" placeholder="0">
-    </div>
-    <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>
-  `;
-
-  container.appendChild(row);
+    <div><label>Size</label><input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M"></div>
+    <div><label>Stock quantity</label><input class="stockValue" type="number" min="0" step="1" value="${escapeHTML(stock)}" placeholder="0"></div>
+    <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>`;
+  document.getElementById("sizesContainer").appendChild(row);
 }
 
 function getSizes(){
-  const rows=[...document.querySelectorAll(".size-row")];
   const sizes=[];
-
-  for(const row of rows){
+  for(const row of document.querySelectorAll(".size-row")){
     const size=row.querySelector(".sizeValue").value.trim();
-    const stockValue=row.querySelector(".stockValue").value.trim();
-
-    if(!size && !stockValue) continue;
-
-    if(!size || stockValue===""){
-      throw new Error("Complete both the size and stock quantity for every size row.");
-    }
-
-    const stock=Number(stockValue);
-
-    if(!Number.isInteger(stock) || stock<0){
-      throw new Error("Stock quantities must be whole numbers of zero or more.");
-    }
-
+    const raw=row.querySelector(".stockValue").value.trim();
+    if(!size&&!raw)continue;
+    if(!size||raw==="")throw new Error("Complete both size and stock quantity.");
+    const stock=Number(raw);
+    if(!Number.isInteger(stock)||stock<0)throw new Error("Stock must be a whole number of zero or more.");
     sizes.push({size,stock});
   }
-
-  const unique=sizes.map(item=>item.size.toLowerCase());
-
-  if(new Set(unique).size!==unique.length){
-    throw new Error("Each size should only appear once.");
-  }
-
+  const names=sizes.map(x=>x.size.toLowerCase());
+  if(new Set(names).size!==names.length)throw new Error("Each size should only appear once.");
   return sizes;
 }
 
@@ -343,262 +270,125 @@ function resetForm(){
 
 async function saveProduct(event){
   event.preventDefault();
-
   const button=document.getElementById("saveButton");
-  button.disabled=true;
-  button.textContent="Saving...";
-
+  button.disabled=true;button.textContent="Saving...";
   try{
     const name=document.getElementById("productName").value.trim();
     const category=document.getElementById("category").value;
     const price=Number(document.getElementById("price").value);
     const compareValue=document.getElementById("comparePrice").value.trim();
-
-    if(!name || !category || !Number.isFinite(price) || price<0){
-      throw new Error("Please enter a valid product name, category and price.");
-    }
-
+    if(!name||!category||!Number.isFinite(price)||price<0)throw new Error("Enter a valid product name, category and price.");
     const sizes=getSizes();
-    const productId=editingProductId || newId();
-
-    let imageUrl=document.getElementById("imageUrl").value.trim() || null;
+    const productId=editingProductId||newId();
+    let imageUrl=document.getElementById("imageUrl").value.trim()||null;
     const imageFile=document.getElementById("imageFile").files[0];
 
     if(imageFile){
-      if(!imageFile.type.startsWith("image/")){
-        throw new Error("Please choose an image file.");
-      }
-
-      if(imageFile.size>5*1024*1024){
-        throw new Error("Image is too large. Please choose an image under 5 MB.");
-      }
-
+      if(!imageFile.type.startsWith("image/"))throw new Error("Please choose an image file.");
+      if(imageFile.size>5*1024*1024)throw new Error("Image must be under 5 MB.");
       showMessage("productMessage","Uploading product photo...");
-
-      const extension=(imageFile.name.split(".").pop() || "jpg")
-        .toLowerCase().replace(/[^a-z0-9]/g,"");
-
-      const imagePath=productId+"/"+newId()+"."+extension;
-
-      const {error:uploadError}=await db.storage
-        .from("product-images")
-        .upload(imagePath,imageFile,{
-          cacheControl:"3600",
-          upsert:false,
-          contentType:imageFile.type
-        });
-
-      if(uploadError){
-        throw new Error("Photo upload error: "+uploadError.message);
-      }
-
-      const {data:publicUrlData}=db.storage
-        .from("product-images")
-        .getPublicUrl(imagePath);
-
-      imageUrl=publicUrlData.publicUrl;
+      const extension=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
+      const path=productId+"/"+newId()+"."+extension;
+      const {error}=await db.storage.from("product-images").upload(path,imageFile,{cacheControl:"3600",upsert:false,contentType:imageFile.type});
+      if(error)throw new Error("Photo upload error: "+error.message);
+      imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
     }
 
     const productData={
       id:productId,
-      name:name,
-      slug:name.toLowerCase().trim()
-        .replace(/[^a-z0-9]+/g,"-")
-        .replace(/^-|-$/g,""),
-      category:category,
-      price:price,
-      compare_at_price:compareValue==="" ? null : Number(compareValue),
-      description:document.getElementById("description").value.trim() || null,
+      name,
+      slug:name.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),
+      category,price,
+      compare_at_price:compareValue===""?null:Number(compareValue),
+      description:document.getElementById("description").value.trim()||null,
       image_url:imageUrl,
       is_active:document.getElementById("isActive").checked
     };
 
-    showMessage("productMessage","Saving product details...");
+    const {error:productError}=await db.from("products").upsert(productData,{onConflict:"id"});
+    if(productError)throw new Error("Product save error: "+productError.message);
 
-    const {error:productError}=await db
-      .from("products")
-      .upsert(productData,{onConflict:"id"});
-
-    if(productError){
-      throw new Error("Product save error: "+productError.message);
-    }
-
-    const {error:deleteError}=await db
-      .from("product_variants")
-      .delete()
-      .eq("product_id",productId);
-
-    if(deleteError){
-      throw new Error("Product saved, but could not update its sizes: "+deleteError.message);
-    }
+    const {error:deleteError}=await db.from("product_variants").delete().eq("product_id",productId);
+    if(deleteError)throw new Error("Product saved, but sizes could not be updated: "+deleteError.message);
 
     if(sizes.length){
-      const variantRows=sizes.map(item=>({
-        product_id:productId,
-        size:item.size,
-        stock:item.stock
-      }));
-
-      const {error:variantError}=await db
-        .from("product_variants")
-        .insert(variantRows);
-
-      if(variantError){
-        throw new Error("Product saved, but size/stock update failed: "+variantError.message);
-      }
+      const {error}=await db.from("product_variants").insert(sizes.map(item=>({product_id:productId,size:item.size,stock:item.stock})));
+      if(error)throw new Error("Product saved, but stock update failed: "+error.message);
     }
 
-    showMessage("productMessage","Product successfully saved.","success");
     resetForm();
     showMessage("productMessage","Product successfully saved.","success");
     await loadProducts();
-
   }catch(error){
     showMessage("productMessage",error.message,"error");
   }finally{
     button.disabled=false;
-    button.textContent=editingProductId ? "Update Product" : "Save Product";
+    button.textContent=editingProductId?"Update Product":"Save Product";
   }
 }
 
 async function loadProducts(){
   const list=document.getElementById("productsList");
   list.innerHTML='<p class="muted">Loading products...</p>';
-
-  const {data:products,error}=await db
-    .from("products")
-    .select("*")
-    .order("created_at",{ascending:false});
-
-  if(error){
-    list.innerHTML="";
-    showMessage("productsMessage","Could not load products: "+error.message,"error");
-    return;
-  }
-
+  const {data:products,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+  if(error){list.innerHTML="";showMessage("productsMessage","Could not load products: "+error.message,"error");return}
   hideMessage("productsMessage");
-  currentProducts=products || [];
-
+  currentProducts=products||[];
   document.getElementById("productCount").textContent=currentProducts.length;
-  document.getElementById("activeCount").textContent=
-    currentProducts.filter(p=>p.is_active).length;
+  document.getElementById("activeCount").textContent=currentProducts.filter(p=>p.is_active).length;
+  if(!currentProducts.length){list.innerHTML='<p class="muted">No products have been added yet.</p>';return}
 
-  if(!currentProducts.length){
-    list.innerHTML='<p class="muted">No products have been added yet.</p>';
-    return;
-  }
-
-  const {data:variants}=await db
-    .from("product_variants")
-    .select("*");
-
-  const variantRows=variants || [];
-
+  const {data:variants}=await db.from("product_variants").select("*");
   list.innerHTML=currentProducts.map(product=>{
-    const productSizes=variantRows.filter(v=>v.product_id===product.id);
-    const totalStock=productSizes.reduce((sum,v)=>sum+Number(v.stock || 0),0);
-    const sizesText=productSizes.length
-      ? productSizes.map(v=>escapeHTML(v.size)+" ("+Number(v.stock)+")").join(", ")
-      : "No sizes added";
-
+    const rows=(variants||[]).filter(v=>v.product_id===product.id);
+    const stock=rows.reduce((sum,v)=>sum+Number(v.stock||0),0);
+    const sizes=rows.length?rows.map(v=>escapeHTML(v.size)+" ("+Number(v.stock)+")").join(", "):"No sizes added";
     const image=product.image_url
-      ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}">`
-      : `<div style="width:75px;height:85px;background:#eee;border-radius:6px;display:grid;place-items:center;font-size:11px;color:#777">No photo</div>`;
-
-    return `
-      <div class="product">
-        ${image}
-        <div class="product-info">
-          <strong>${escapeHTML(product.name)}</strong>
-          <p>${escapeHTML(product.category)} · ${money(product.price)}</p>
-          <p>${sizesText}</p>
-          <p>Total stock: ${totalStock} · ${product.is_active ? "Active" : "Inactive"}</p>
-          <div class="actions">
-            <button onclick="editProduct('${product.id}')">Edit</button>
-            <button class="danger" onclick="deleteProduct('${product.id}')">Delete</button>
-          </div>
-        </div>
-      </div>
-    `;
+      ?`<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}">`
+      :`<div style="width:75px;height:85px;background:#eee;border-radius:6px;display:grid;place-items:center">No photo</div>`;
+    return `<div class="product">${image}<div class="product-info">
+      <strong>${escapeHTML(product.name)}</strong>
+      <p>${escapeHTML(product.category)} · ${money(product.price)}</p>
+      <p>${sizes}</p><p>Total stock: ${stock} · ${product.is_active?"Active":"Inactive"}</p>
+      <div class="actions">
+        <button onclick="editProduct('${product.id}')">Edit</button>
+        <button class="danger" onclick="deleteProduct('${product.id}')">Delete</button>
+      </div></div></div>`;
   }).join("");
 }
 
 async function editProduct(id){
   const product=currentProducts.find(p=>p.id===id);
-  if(!product) return;
-
-  const {data:variants,error}=await db
-    .from("product_variants")
-    .select("*")
-    .eq("product_id",id);
-
-  if(error){
-    alert("Could not load product sizes: "+error.message);
-    return;
-  }
-
+  if(!product)return;
+  const {data:variants,error}=await db.from("product_variants").select("*").eq("product_id",id);
+  if(error){alert("Could not load sizes: "+error.message);return}
   editingProductId=id;
-
-  document.getElementById("productName").value=product.name || "";
-  document.getElementById("category").value=product.category || "";
-  document.getElementById("price").value=product.price ?? "";
-  document.getElementById("comparePrice").value=product.compare_at_price ?? "";
-  document.getElementById("description").value=product.description || "";
-  document.getElementById("imageUrl").value=product.image_url || "";
+  document.getElementById("productName").value=product.name||"";
+  document.getElementById("category").value=product.category||"";
+  document.getElementById("price").value=product.price??"";
+  document.getElementById("comparePrice").value=product.compare_at_price??"";
+  document.getElementById("description").value=product.description||"";
+  document.getElementById("imageUrl").value=product.image_url||"";
   document.getElementById("isActive").checked=!!product.is_active;
   document.getElementById("imageFile").value="";
   document.getElementById("sizesContainer").innerHTML="";
-
-  if(variants && variants.length){
-    variants.forEach(v=>addSizeRow(v.size,v.stock));
-  }else{
-    addSizeRow();
-  }
-
-  if(product.image_url){
-    document.getElementById("previewImage").src=product.image_url;
-    document.getElementById("imagePreview").classList.remove("hidden");
-  }else{
-    document.getElementById("imagePreview").classList.add("hidden");
-  }
-
+  if(variants?.length)variants.forEach(v=>addSizeRow(v.size,v.stock));else addSizeRow();
+  if(product.image_url){document.getElementById("previewImage").src=product.image_url;document.getElementById("imagePreview").classList.remove("hidden")}
+  else document.getElementById("imagePreview").classList.add("hidden");
   document.getElementById("formTitle").textContent="Edit Product";
   document.getElementById("saveButton").textContent="Update Product";
   hideMessage("productMessage");
-
   document.getElementById("productFormPanel").scrollIntoView({behavior:"smooth"});
 }
 
 async function deleteProduct(id){
   const product=currentProducts.find(p=>p.id===id);
-  if(!product) return;
-
-  if(!confirm("Delete "+product.name+"? This will also delete its size and stock records.")){
-    return;
-  }
-
-  const {error:variantError}=await db
-    .from("product_variants")
-    .delete()
-    .eq("product_id",id);
-
-  if(variantError){
-    alert("Could not delete product sizes: "+variantError.message);
-    return;
-  }
-
-  const {error}=await db
-    .from("products")
-    .delete()
-    .eq("id",id);
-
-  if(error){
-    alert("Could not delete product: "+error.message);
-    return;
-  }
-
-  if(editingProductId===id) resetForm();
-
+  if(!product||!confirm("Delete "+product.name+"? This will also delete its size and stock records."))return;
+  const {error:variantError}=await db.from("product_variants").delete().eq("product_id",id);
+  if(variantError){alert("Could not delete product sizes: "+variantError.message);return}
+  const {error}=await db.from("products").delete().eq("id",id);
+  if(error){alert("Could not delete product: "+error.message);return}
+  if(editingProductId===id)resetForm();
   await loadProducts();
   alert("Product deleted successfully.");
 }
@@ -606,70 +396,132 @@ async function deleteProduct(id){
 async function loadOrders(){
   const list=document.getElementById("ordersList");
   list.innerHTML='<p class="muted">Loading orders...</p>';
-
-  const {data:orders,error}=await db
-    .from("orders")
-    .select("*")
-    .order("created_at",{ascending:false})
-    .limit(10);
-
+  const {data:orders,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(20);
   if(error){
     document.getElementById("orderCount").textContent="—";
     list.innerHTML="";
-    showMessage("ordersMessage","Orders could not be loaded: "+error.message);
+    showMessage("ordersMessage","Orders could not be loaded: "+error.message,"error");
     return;
   }
-
   hideMessage("ordersMessage");
   document.getElementById("orderCount").textContent=orders.length;
+  if(!orders.length){list.innerHTML='<p class="muted">No orders have been recorded yet.</p>';return}
+  list.innerHTML=`
+    <div class="table-wrap"><table>
+      <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Details</th></tr></thead>
+      <tbody>${orders.map(order=>`
+        <tr>
+          <td>${escapeHTML(order.order_number||order.id)}</td>
+          <td><strong>${escapeHTML(order.customer_name)}</strong><br>${escapeHTML(order.phone)}</td>
+          <td>${money(order.total)}</td>
+          <td>${escapeHTML(order.status||"pending")}</td>
+          <td><button onclick="openOrderDetails('${order.id}')">View Order</button></td>
+        </tr>`).join("")}
+      </tbody>
+    </table></div>`;
+}
 
-  if(!orders.length){
-    list.innerHTML='<p class="muted">No orders have been recorded yet.</p>';
+async function openOrderDetails(orderId){
+  activeOrderId=orderId;
+  const modal=document.getElementById("orderDetailsModal");
+  const content=document.getElementById("orderDetailsContent");
+  modal.style.display="flex";
+  content.innerHTML='<p>Loading order details...</p>';
+
+  const [{data:order,error:orderError},{data:items,error:itemError}]=await Promise.all([
+    db.from("orders").select("*").eq("id",orderId).single(),
+    db.from("order_items").select("*").eq("order_id",orderId)
+  ]);
+
+  if(orderError){content.innerHTML='<div class="message error">Could not load order: '+escapeHTML(orderError.message)+'</div>';return}
+  if(itemError){content.innerHTML='<div class="message error">Could not load products: '+escapeHTML(itemError.message)+'</div>';return}
+
+  content.innerHTML=`
+    <div class="message">
+      <strong>Order:</strong> ${escapeHTML(order.order_number||order.id)}
+      <br><strong>Date:</strong> ${escapeHTML(new Date(order.created_at).toLocaleString())}
+    </div>
+
+    <h3>Customer Information</h3>
+    <div class="detail-grid">
+      <div class="detail-card"><strong>Name</strong><p>${escapeHTML(order.customer_name)}</p></div>
+      <div class="detail-card"><strong>Phone</strong><p>${escapeHTML(order.phone)}</p></div>
+    </div>
+    <div class="detail-card" style="margin-top:10px">
+      <strong>Delivery Address</strong><p>${escapeHTML(order.delivery_address)}</p>
+      <strong>Customer Notes</strong><p>${escapeHTML(order.notes||"None")}</p>
+    </div>
+
+    <h3>Products Ordered</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead>
+      <tbody>${(items||[]).map(item=>`
+        <tr>
+          <td>${escapeHTML(item.product_name)}</td>
+          <td>${escapeHTML(item.size||"—")}</td>
+          <td>${Number(item.quantity)}</td>
+          <td>${money(item.unit_price)}</td>
+          <td>${money(item.line_total)}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table></div>
+
+    <h3>Payment Summary</h3>
+    <div class="total-line"><span>Subtotal</span><strong>${money(order.subtotal)}</strong></div>
+    <div class="total-line"><span>Discount</span><strong>${money(order.discount)}</strong></div>
+    <div class="total-line final"><span>Total</span><strong>${money(order.total)}</strong></div>
+    <p><strong>Payment method:</strong> ${escapeHTML(order.payment_method||"Not specified")}</p>
+
+    <h3>Update Order</h3>
+    <label>Order Status</label>
+    <select id="editOrderStatus">
+      ${["pending","processing","shipped","delivered","cancelled"].map(s=>`<option value="${s}" ${order.status===s?"selected":""}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join("")}
+    </select>
+
+    <label>Payment Status</label>
+    <select id="editPaymentStatus">
+      ${["unpaid","paid","partially_paid","refunded"].map(s=>`<option value="${s}" ${order.payment_status===s?"selected":""}>${s.replace("_"," ").replace(/\b\w/g,c=>c.toUpperCase())}</option>`).join("")}
+    </select>
+
+    <div id="orderUpdateMessage" class="message hidden"></div>
+    <button id="saveOrderChanges" onclick="saveOrderChanges()">Save Order Changes</button>
+  `;
+}
+
+async function saveOrderChanges(){
+  if(!activeOrderId)return;
+  const button=document.getElementById("saveOrderChanges");
+  button.disabled=true;
+  button.textContent="Saving...";
+  const status=document.getElementById("editOrderStatus").value;
+  const paymentStatus=document.getElementById("editPaymentStatus").value;
+
+  const {error}=await db.from("orders").update({
+    status,
+    payment_status:paymentStatus
+  }).eq("id",activeOrderId);
+
+  button.disabled=false;
+  button.textContent="Save Order Changes";
+
+  if(error){
+    showMessage("orderUpdateMessage","Could not update order: "+error.message,"error");
     return;
   }
 
-  const columns=Object.keys(orders[0]);
+  showMessage("orderUpdateMessage","Order updated successfully.","success");
+  await loadOrders();
+}
 
-  const preferred=["id","customer_name","name","phone","total","total_amount","status","created_at"];
-  const shown=preferred.filter(key=>columns.includes(key));
-
-  const fields=shown.length ? shown : columns.slice(0,6);
-
-  list.innerHTML=`
-    <div class="table-wrap">
-      <table>
-        <thead><tr>${fields.map(key=>`<th>${escapeHTML(key.replace(/_/g," "))}</th>`).join("")}</tr></thead>
-        <tbody>
-          ${orders.map(order=>`
-            <tr>
-              ${fields.map(key=>{
-                let value=order[key];
-                if(key==="created_at" && value){
-                  value=new Date(value).toLocaleString();
-                }
-                if(value && typeof value==="object"){
-                  value=JSON.stringify(value);
-                }
-                return `<td>${escapeHTML(value ?? "—")}</td>`;
-              }).join("")}
-            </tr>
-          `).join("")}
-        </tbody>
-      </table>
-    </div>
-  `;
+function closeOrderDetails(){
+  document.getElementById("orderDetailsModal").style.display="none";
+  activeOrderId=null;
 }
 
 document.getElementById("imageFile").addEventListener("change",function(){
   const file=this.files[0];
-
-  if(!file){
-    document.getElementById("imagePreview").classList.add("hidden");
-    return;
-  }
-
-  const previewUrl=URL.createObjectURL(file);
-  document.getElementById("previewImage").src=previewUrl;
+  if(!file){document.getElementById("imagePreview").classList.add("hidden");return}
+  document.getElementById("previewImage").src=URL.createObjectURL(file);
   document.getElementById("imagePreview").classList.remove("hidden");
 });
 
@@ -680,7 +532,7 @@ document.getElementById("imageUrl").addEventListener("change",function(){
   }
 });
 
-db.auth.onAuthStateChange((event,session)=>{
+db.auth.onAuthStateChange((event)=>{
   if(event==="SIGNED_OUT"){
     document.getElementById("dashboard").classList.add("hidden");
     document.getElementById("loginPanel").classList.remove("hidden");
@@ -690,6 +542,5 @@ db.auth.onAuthStateChange((event,session)=>{
 resetForm();
 openDashboard();
 </script>
-
 </body>
 </html>
