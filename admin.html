@@ -5,166 +5,168 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Venes Collection | Admin</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f5f5;color:#171717;font-family:Arial,sans-serif}
-header{background:#111;color:white;padding:22px}
-header h2{margin:0}
-main{max-width:1100px;margin:25px auto;padding:15px}
-.panel{background:white;padding:22px;border-radius:12px;margin-bottom:20px}
-input,textarea,select{display:block;width:100%;padding:13px;margin:10px 0;border:1px solid #ddd;border-radius:6px;font:inherit}
-textarea{min-height:75px;resize:vertical}
-button{background:#111;color:white;padding:12px 17px;border:0;border-radius:6px;cursor:pointer;margin:4px}
+body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
+header{background:#111;color:white;padding:20px}
+header h1{margin:0;font-size:22px}
+header p{margin:6px 0 0;color:#ccc;font-size:13px}
+main{max-width:1100px;margin:25px auto;padding:0 15px}
+.panel{background:white;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px #0000000d}
+h2{font-size:19px;margin-top:0}
+label{display:block;font-weight:bold;font-size:13px;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;font-size:15px}
+textarea{min-height:85px;resize:vertical}
+button{border:0;padding:12px 16px;border-radius:6px;background:#111;color:white;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
 button.secondary{background:#666}
-button.danger{background:#b00020}
-button:hover{opacity:.85}
+button.danger{background:#b3261e}
+button:disabled{opacity:.5;cursor:not-allowed}
+.muted{color:#777;font-size:13px}
+.small{font-size:12px}
 .hidden{display:none!important}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-.stat{background:#eee;padding:18px;border-radius:8px}
-.stat strong{font-size:27px;display:block;margin-top:8px}
-.muted{color:#777;font-size:14px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:550px}
-th,td{text-align:left;padding:12px;border-bottom:1px solid #eee}
-#message,#productMessage{margin-top:12px;color:#b00020}
-#productMessage.success{color:#16733b}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.variant-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:7px;align-items:center;margin:8px 0}
-.variant-row input{margin:0;min-width:0}
-.variant-row button{margin:0;padding:11px}
-.section-title{margin-top:0}
+.message{padding:12px;background:#f1f1f1;border-radius:6px;margin:12px 0;font-size:14px;overflow-wrap:anywhere}
+.success{background:#e6f5e9;color:#17632a}
+.error{background:#ffeded;color:#a11}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:#f5f5f5;padding:15px;border-radius:8px}
+.stat strong{display:block;font-size:24px;margin-top:5px}
+.product{display:flex;gap:14px;align-items:center;border-bottom:1px solid #eee;padding:14px 0}
+.product img{width:75px;height:85px;object-fit:cover;border-radius:6px;background:#eee}
+.product-info{flex:1;min-width:0}
+.product-info strong{display:block;margin-bottom:5px}
+.product-info p{margin:4px 0;font-size:13px;color:#666}
+.size-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.size-row label{margin-top:4px}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
-.small{font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-align:top}
+.table-wrap{overflow-x:auto}
 @media(max-width:600px){
- main{padding:10px}
- .panel{padding:15px}
- .form-grid{grid-template-columns:1fr}
- .variant-row{grid-template-columns:1fr 1fr}
- .variant-row input:nth-child(3){grid-column:1}
+.stats{grid-template-columns:1fr 1fr}
+.product{align-items:flex-start}
+.size-row{grid-template-columns:1fr 1fr}
+.size-row button{grid-column:1/-1}
 }
 </style>
 </head>
+
 <body>
 
 <header>
-<h2>VENES COLLECTION</h2>
-<p>Administrator Dashboard</p>
+<h1>VENES COLLECTION</h1>
+<p>Store Administration Dashboard</p>
 </header>
 
 <main>
 
-<section id="login" class="panel">
+<section id="loginPanel" class="panel">
 <h2>Admin Login</h2>
-<p class="muted">Sign in to manage your store.</p>
-<input id="email" type="email" placeholder="Admin email">
-<input id="password" type="password" placeholder="Password">
-<button id="loginBtn">Sign In</button>
-<p id="message"></p>
+<p class="muted">Sign in with your authorised administrator account.</p>
+
+<label>Email Address</label>
+<input id="email" type="email" placeholder="Enter admin email">
+
+<label>Password</label>
+<input id="password" type="password" placeholder="Enter password">
+
+<button id="loginButton" onclick="login()">Login</button>
+<div id="loginMessage" class="message hidden"></div>
 </section>
 
 <section id="dashboard" class="hidden">
 
 <div class="panel">
-<h2>Welcome to your dashboard</h2>
-<p class="muted">Venes Collection store management</p>
-<button id="refreshBtn">Refresh Dashboard</button>
-<button id="logoutBtn" class="secondary">Sign Out</button>
+<div class="actions" style="justify-content:space-between;align-items:center">
+<h2 style="margin:0">Dashboard</h2>
+<button class="secondary" onclick="logout()">Logout</button>
 </div>
+<div id="dashboardMessage" class="message hidden"></div>
 
-<div class="cards">
+<div class="stats">
 <div class="stat">Products<strong id="productCount">0</strong></div>
+<div class="stat">Active Products<strong id="activeCount">0</strong></div>
 <div class="stat">Orders<strong id="orderCount">0</strong></div>
-<div class="stat">Pending Orders<strong id="pendingCount">0</strong></div>
-</div>
-
-<div class="panel">
-<h2 class="section-title" id="formTitle">Add New Product</h2>
-<p class="muted">Enter product details below.</p>
-
-<form id="productForm">
-<input type="hidden" id="productId">
-
-<label>Product Name</label>
-<input id="productName" required placeholder="e.g. Classic Denim Jacket">
-
-<div class="form-grid">
-<div>
-<label>Category</label>
-<input id="category" required placeholder="e.g. Shirts, Jeans, Hoodies">
-</div>
-<div>
-<label>Price (GH₵)</label>
-<input id="price" type="number" min="0" step="0.01" required placeholder="250">
 </div>
 </div>
 
-<label>Compare-at Price (optional)</label>
-<input id="comparePrice" type="number" min="0" step="0.01" placeholder="Original price">
+<div class="panel" id="productFormPanel">
+<h2 id="formTitle">Add New Product</h2>
+
+<form id="productForm" onsubmit="saveProduct(event)">
+
+<label>Product Name *</label>
+<input id="productName" required placeholder="e.g. Classic Shirt">
+
+<label>Category *</label>
+<select id="category" required>
+<option value="">Choose category</option>
+<option>Shirts</option>
+<option>T-Shirts</option>
+<option>Jeans</option>
+<option>Trousers</option>
+<option>Hoodies</option>
+<option>Shoes</option>
+<option>Bags</option>
+<option>Accessories</option>
+<option>Other</option>
+</select>
+
+<label>Price (GH₵) *</label>
+<input id="price" type="number" min="0" step="0.01" required placeholder="300">
+
+<label>Compare-at Price (GH₵)</label>
+<input id="comparePrice" type="number" min="0" step="0.01" placeholder="Optional">
 
 <label>Description</label>
 <textarea id="description" placeholder="Describe the product"></textarea>
 
-<label>Product Image URL</label>
+<label>Upload Product Photo</label>
+<input id="imageFile" type="file" accept="image/*">
+<p class="muted small">Choose a photo from your iPad. Maximum file size: 5 MB.</p>
+
+<label>Or use an Image URL (optional)</label>
 <input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
-<p class="muted small">For now, paste a direct image link. We'll set up image uploads separately.</p>
 
-<label>
-<input id="isActive" type="checkbox" checked style="display:inline;width:auto;margin-right:7px">
-Product is active and visible in the shop
-</label>
-
-<hr>
-
-<h3>Sizes and Stock</h3>
-<p class="muted small">Add each available size and its stock quantity.</p>
-
-<div id="variantRows"></div>
-<button type="button" id="addVariantBtn" class="secondary">+ Add Size</button>
-
-<div style="margin-top:18px">
-<button type="submit" id="saveProductBtn">Save Product</button>
-<button type="button" id="cancelEditBtn" class="secondary hidden">Cancel Edit</button>
+<div id="imagePreview" class="hidden" style="margin-top:12px">
+<img id="previewImage" alt="Product preview" style="max-width:150px;max-height:150px;object-fit:cover;border-radius:8px">
 </div>
 
-<p id="productMessage"></p>
+<label style="display:flex;gap:8px;align-items:center">
+<input id="isActive" type="checkbox" checked style="width:auto">
+Product is active and visible
+</label>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
+<h3 style="font-size:16px">Sizes and Stock</h3>
+<button type="button" class="secondary" onclick="addSizeRow()">+ Add Size</button>
+</div>
+
+<p class="muted small">Add each available size and its stock quantity. Use a size such as One Size for products without clothing sizes.</p>
+
+<div id="sizesContainer"></div>
+
+<div id="productMessage" class="message hidden"></div>
+
+<button id="saveButton" type="submit">Save Product</button>
+<button type="button" class="secondary" onclick="resetForm()">Clear Form</button>
+
 </form>
 </div>
 
 <div class="panel">
 <h2>Products</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Product</th>
-<th>Category</th>
-<th>Price</th>
-<th>Sizes</th>
-<th>Status</th>
-<th>Actions</th>
-</tr>
-</thead>
-<tbody id="productsList"></tbody>
-</table>
-</div>
+<div id="productsMessage" class="message hidden"></div>
+<div id="productsList"><p class="muted">Loading products...</p></div>
 </div>
 
 <div class="panel">
 <h2>Recent Orders</h2>
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Order</th>
-<th>Customer</th>
-<th>Total</th>
-<th>Status</th>
-</tr>
-</thead>
-<tbody id="ordersList"></tbody>
-</table>
-</div>
+<p class="muted small">Orders currently recorded in your Supabase orders table.</p>
+<div id="ordersMessage" class="message hidden"></div>
+<div id="ordersList"><p class="muted">Loading orders...</p></div>
 </div>
 
 </section>
@@ -172,329 +174,410 @@ Product is active and visible in the shop
 
 <script>
 const SUPABASE_URL = "https://jnkixefvsojmhflrmwkk.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_WLeWAXZHOEaN0WQYCqWMdA_jxAucUi_";
+const SUPABASE_KEY = "sb_publishable_WLeWAXZHOEaN0WQYCqWMdA_jxAucUi_";
 
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const loginPanel = document.getElementById("login");
-const dashboard = document.getElementById("dashboard");
-const message = document.getElementById("message");
-const productMessage = document.getElementById("productMessage");
-const variantRows = document.getElementById("variantRows");
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentProducts = [];
-let currentVariants = [];
-
-function escapeHTML(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
-}
+let editingProductId = null;
 
 function newId(){
   return crypto.randomUUID();
 }
 
-function showProductMessage(text,success=false){
-  productMessage.textContent = text;
-  productMessage.className = success ? "success" : "";
+function showMessage(id,message,type=""){
+  const el=document.getElementById(id);
+  el.textContent=message;
+  el.className="message";
+  if(type) el.classList.add(type);
+  el.classList.remove("hidden");
 }
 
-function addVariantRow(size="",stock=0,sku="",id=""){
-  const row = document.createElement("div");
-  row.className = "variant-row";
-  row.dataset.id = id;
+function hideMessage(id){
+  document.getElementById(id).classList.add("hidden");
+}
 
-  row.innerHTML = `
-    <input class="variant-size" placeholder="Size e.g. M" value="${escapeHTML(size)}" required>
-    <input class="variant-stock" type="number" min="0" step="1" placeholder="Stock" value="${Number(stock)}" required>
-    <input class="variant-sku" placeholder="SKU (optional)" value="${escapeHTML(sku)}">
-    <button type="button" class="danger remove-variant">×</button>
-  `;
-
-  row.querySelector(".remove-variant").addEventListener("click",()=>{
-    row.remove();
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,function(char){
+    return {
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    }[char];
   });
-
-  variantRows.appendChild(row);
 }
 
-function resetProductForm(){
-  document.getElementById("productForm").reset();
-  document.getElementById("productId").value = "";
-  document.getElementById("isActive").checked = true;
-  document.getElementById("formTitle").textContent = "Add New Product";
-  document.getElementById("saveProductBtn").textContent = "Save Product";
-  document.getElementById("cancelEditBtn").classList.add("hidden");
-  variantRows.innerHTML = "";
-  addVariantRow();
-  showProductMessage("");
+function money(value){
+  return "GH₵"+Number(value || 0).toFixed(2);
 }
 
-function readVariantForm(){
-  const rows = [...variantRows.querySelectorAll(".variant-row")];
+async function login(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const button=document.getElementById("loginButton");
 
-  return rows.map(row=>({
-    id:row.dataset.id || "",
-    size:row.querySelector(".variant-size").value.trim(),
-    stock:Number(row.querySelector(".variant-stock").value),
-    sku:row.querySelector(".variant-sku").value.trim() || null
-  })).filter(v=>v.size);
-}
-
-async function showDashboard(){
-  const {data:{session}} = await db.auth.getSession();
-
-  if(!session){
-    loginPanel.classList.remove("hidden");
-    dashboard.classList.add("hidden");
+  if(!email || !password){
+    showMessage("loginMessage","Enter your email and password.","error");
     return;
   }
 
-  if(session.user.app_metadata?.role !== "admin"){
-    message.textContent = "This account does not have administrator access.";
+  button.disabled=true;
+  button.textContent="Signing in...";
+  hideMessage("loginMessage");
+
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+
+  button.disabled=false;
+  button.textContent="Login";
+
+  if(error){
+    showMessage("loginMessage",error.message,"error");
+    return;
+  }
+
+  const role=data.user?.app_metadata?.role;
+
+  if(role!=="admin"){
     await db.auth.signOut();
+    showMessage("loginMessage","Access denied. This account does not have administrator permission.","error");
     return;
   }
 
-  loginPanel.classList.add("hidden");
-  dashboard.classList.remove("hidden");
+  await openDashboard();
+}
+
+async function logout(){
+  await db.auth.signOut();
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginPanel").classList.remove("hidden");
+}
+
+async function openDashboard(){
+  const {data}=await db.auth.getSession();
+  const user=data.session?.user;
+
+  if(!user || user.app_metadata?.role!=="admin"){
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("loginPanel").classList.remove("hidden");
+    return;
+  }
+
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
 
   await loadDashboard();
 }
 
 async function loadDashboard(){
-  const {data:products,error:pError} = await db
-    .from("products")
-    .select("id,name,category,price,compare_at_price,description,image_url,is_active,created_at")
-    .order("created_at",{ascending:false});
+  await Promise.all([
+    loadProducts(),
+    loadOrders()
+  ]);
+}
 
-  const {data:orders,error:oError} = await db
-    .from("orders")
-    .select("order_number,customer_name,total,status")
-    .order("created_at",{ascending:false})
-    .limit(20);
+function addSizeRow(size="",stock=""){
+  const container=document.getElementById("sizesContainer");
+  const row=document.createElement("div");
+  row.className="size-row";
 
-  const {data:variants,error:vError} = await db
-    .from("product_variants")
-    .select("id,product_id,size,sku,stock");
+  row.innerHTML=`
+    <div>
+      <label>Size</label>
+      <input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M">
+    </div>
+    <div>
+      <label>Stock quantity</label>
+      <input class="stockValue" type="number" min="0" step="1" value="${escapeHTML(stock)}" placeholder="0">
+    </div>
+    <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>
+  `;
 
-  if(pError || oError || vError){
-    alert(
-      "PRODUCTS ERROR:\n" + (pError ? pError.message : "No error") +
-      "\n\nORDERS ERROR:\n" + (oError ? oError.message : "No error") +
-      "\n\nVARIANTS ERROR:\n" + (vError ? vError.message : "No error")
-    );
-    return;
+  container.appendChild(row);
+}
+
+function getSizes(){
+  const rows=[...document.querySelectorAll(".size-row")];
+  const sizes=[];
+
+  for(const row of rows){
+    const size=row.querySelector(".sizeValue").value.trim();
+    const stockValue=row.querySelector(".stockValue").value.trim();
+
+    if(!size && !stockValue) continue;
+
+    if(!size || stockValue===""){
+      throw new Error("Complete both the size and stock quantity for every size row.");
+    }
+
+    const stock=Number(stockValue);
+
+    if(!Number.isInteger(stock) || stock<0){
+      throw new Error("Stock quantities must be whole numbers of zero or more.");
+    }
+
+    sizes.push({size,stock});
   }
 
-  currentProducts = products || [];
-  currentVariants = variants || [];
+  const unique=sizes.map(item=>item.size.toLowerCase());
 
-  document.getElementById("productCount").textContent = products.length;
-  document.getElementById("orderCount").textContent = orders.length;
-  document.getElementById("pendingCount").textContent =
-    orders.filter(o=>o.status==="pending").length;
-
-  renderProducts();
-  renderOrders(orders);
-}
-
-function renderProducts(){
-  const list = document.getElementById("productsList");
-
-  list.innerHTML = currentProducts.map(p=>{
-    const sizes = currentVariants.filter(v=>v.product_id===p.id);
-    const stockText = sizes.length
-      ? sizes.map(v=>escapeHTML(v.size)+": "+Number(v.stock)).join(", ")
-      : "No sizes";
-
-    return `
-      <tr>
-        <td>${escapeHTML(p.name)}</td>
-        <td>${escapeHTML(p.category)}</td>
-        <td>GH₵ ${Number(p.price).toFixed(2)}</td>
-        <td>${stockText}</td>
-        <td>${p.is_active ? "Active" : "Inactive"}</td>
-        <td>
-          <div class="actions">
-            <button data-edit="${p.id}">Edit</button>
-            <button class="danger" data-delete="${p.id}">Delete</button>
-          </div>
-        </td>
-      </tr>
-    `;
-  }).join("") || "<tr><td colspan='6'>No products added yet.</td></tr>";
-}
-
-function renderOrders(orders){
-  document.getElementById("ordersList").innerHTML =
-    orders.map(o=>`
-      <tr>
-        <td>${escapeHTML(o.order_number)}</td>
-        <td>${escapeHTML(o.customer_name)}</td>
-        <td>GH₵ ${Number(o.total).toFixed(2)}</td>
-        <td>${escapeHTML(o.status)}</td>
-      </tr>
-    `).join("") || "<tr><td colspan='4'>No orders recorded yet.</td></tr>";
-}
-
-async function editProduct(id){
-  const product = currentProducts.find(p=>p.id===id);
-  if(!product) return;
-
-  document.getElementById("productId").value = product.id;
-  document.getElementById("productName").value = product.name || "";
-  document.getElementById("category").value = product.category || "";
-  document.getElementById("price").value = product.price;
-  document.getElementById("comparePrice").value = product.compare_at_price ?? "";
-  document.getElementById("description").value = product.description || "";
-  document.getElementById("imageUrl").value = product.image_url || "";
-  document.getElementById("isActive").checked = product.is_active;
-
-  document.getElementById("formTitle").textContent = "Edit Product";
-  document.getElementById("saveProductBtn").textContent = "Update Product";
-  document.getElementById("cancelEditBtn").classList.remove("hidden");
-
-  variantRows.innerHTML = "";
-
-  const sizes = currentVariants.filter(v=>v.product_id===id);
-
-  if(sizes.length){
-    sizes.forEach(v=>addVariantRow(v.size,v.stock,v.sku,v.id));
-  }else{
-    addVariantRow();
+  if(new Set(unique).size!==unique.length){
+    throw new Error("Each size should only appear once.");
   }
 
-  showProductMessage("");
-  document.getElementById("formTitle").scrollIntoView({behavior:"smooth"});
+  return sizes;
+}
+
+function resetForm(){
+  editingProductId=null;
+  document.getElementById("productForm").reset();
+  document.getElementById("isActive").checked=true;
+  document.getElementById("sizesContainer").innerHTML="";
+  document.getElementById("imagePreview").classList.add("hidden");
+  document.getElementById("formTitle").textContent="Add New Product";
+  document.getElementById("saveButton").textContent="Save Product";
+  hideMessage("productMessage");
+  addSizeRow();
 }
 
 async function saveProduct(event){
   event.preventDefault();
-  showProductMessage("Saving product...");
 
-  const productId = document.getElementById("productId").value || newId();
-  const name = document.getElementById("productName").value.trim();
-  const category = document.getElementById("category").value.trim();
-  const price = Number(document.getElementById("price").value);
-  const compareValue = document.getElementById("comparePrice").value;
-  const variants = readVariantForm();
+  const button=document.getElementById("saveButton");
+  button.disabled=true;
+  button.textContent="Saving...";
 
-  if(!name || !category || !Number.isFinite(price) || price<0){
-    showProductMessage("Please enter a valid name, category and price.");
-    return;
-  }
+  try{
+    const name=document.getElementById("productName").value.trim();
+    const category=document.getElementById("category").value;
+    const price=Number(document.getElementById("price").value);
+    const compareValue=document.getElementById("comparePrice").value.trim();
 
-  if(variants.length===0){
-    showProductMessage("Please add at least one product size.");
-    return;
-  }
+    if(!name || !category || !Number.isFinite(price) || price<0){
+      throw new Error("Please enter a valid product name, category and price.");
+    }
 
-  if(variants.some(v=>!Number.isInteger(v.stock) || v.stock<0)){
-    showProductMessage("Stock must be a whole number of zero or more.");
-    return;
-  }
+    const sizes=getSizes();
+    const productId=editingProductId || newId();
 
-  const normalizedSizes = variants.map(v=>v.size.toLowerCase());
-  if(new Set(normalizedSizes).size !== normalizedSizes.length){
-    showProductMessage("You have entered the same size more than once.");
-    return;
-  }
+    let imageUrl=document.getElementById("imageUrl").value.trim() || null;
+    const imageFile=document.getElementById("imageFile").files[0];
 
-  const productData = {
-    id:productId,
-    name,
-    slug:name.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""),
-    category,
-    price,
-    compare_at_price:compareValue==="" ? null : Number(compareValue),
-    description:document.getElementById("description").value.trim() || null,
-    image_url:document.getElementById("imageUrl").value.trim() || null,
-    is_active:document.getElementById("isActive").checked
-  };
+    if(imageFile){
+      if(!imageFile.type.startsWith("image/")){
+        throw new Error("Please choose an image file.");
+      }
 
-  const existing = currentProducts.some(p=>p.id===productId);
+      if(imageFile.size>5*1024*1024){
+        throw new Error("Image is too large. Please choose an image under 5 MB.");
+      }
 
-  let productResult;
+      showMessage("productMessage","Uploading product photo...");
 
-  if(existing){
-    productResult = await db
+      const extension=(imageFile.name.split(".").pop() || "jpg")
+        .toLowerCase().replace(/[^a-z0-9]/g,"");
+
+      const imagePath=productId+"/"+newId()+"."+extension;
+
+      const {error:uploadError}=await db.storage
+        .from("product-images")
+        .upload(imagePath,imageFile,{
+          cacheControl:"3600",
+          upsert:false,
+          contentType:imageFile.type
+        });
+
+      if(uploadError){
+        throw new Error("Photo upload error: "+uploadError.message);
+      }
+
+      const {data:publicUrlData}=db.storage
+        .from("product-images")
+        .getPublicUrl(imagePath);
+
+      imageUrl=publicUrlData.publicUrl;
+    }
+
+    const productData={
+      id:productId,
+      name:name,
+      slug:name.toLowerCase().trim()
+        .replace(/[^a-z0-9]+/g,"-")
+        .replace(/^-|-$/g,""),
+      category:category,
+      price:price,
+      compare_at_price:compareValue==="" ? null : Number(compareValue),
+      description:document.getElementById("description").value.trim() || null,
+      image_url:imageUrl,
+      is_active:document.getElementById("isActive").checked
+    };
+
+    showMessage("productMessage","Saving product details...");
+
+    const {error:productError}=await db
       .from("products")
-      .update(productData)
-      .eq("id",productId);
-  }else{
-    productResult = await db
-      .from("products")
-      .insert(productData);
-  }
+      .upsert(productData,{onConflict:"id"});
 
-  if(productResult.error){
-    showProductMessage("Product error: "+productResult.error.message);
-    return;
-  }
+    if(productError){
+      throw new Error("Product save error: "+productError.message);
+    }
 
-  const oldVariants = currentVariants.filter(v=>v.product_id===productId);
-  const submittedIds = variants.filter(v=>v.id).map(v=>v.id);
+    const {error:deleteError}=await db
+      .from("product_variants")
+      .delete()
+      .eq("product_id",productId);
 
-  for(const old of oldVariants){
-    if(!submittedIds.includes(old.id)){
-      const {error} = await db
+    if(deleteError){
+      throw new Error("Product saved, but could not update its sizes: "+deleteError.message);
+    }
+
+    if(sizes.length){
+      const variantRows=sizes.map(item=>({
+        product_id:productId,
+        size:item.size,
+        stock:item.stock
+      }));
+
+      const {error:variantError}=await db
         .from("product_variants")
-        .delete()
-        .eq("id",old.id)
-        .eq("product_id",productId);
+        .insert(variantRows);
 
-      if(error){
-        showProductMessage("Could not remove old size: "+error.message);
-        return;
+      if(variantError){
+        throw new Error("Product saved, but size/stock update failed: "+variantError.message);
       }
     }
+
+    showMessage("productMessage","Product successfully saved.","success");
+    resetForm();
+    showMessage("productMessage","Product successfully saved.","success");
+    await loadProducts();
+
+  }catch(error){
+    showMessage("productMessage",error.message,"error");
+  }finally{
+    button.disabled=false;
+    button.textContent=editingProductId ? "Update Product" : "Save Product";
+  }
+}
+
+async function loadProducts(){
+  const list=document.getElementById("productsList");
+  list.innerHTML='<p class="muted">Loading products...</p>';
+
+  const {data:products,error}=await db
+    .from("products")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML="";
+    showMessage("productsMessage","Could not load products: "+error.message,"error");
+    return;
   }
 
-  for(const v of variants){
-    let result;
+  hideMessage("productsMessage");
+  currentProducts=products || [];
 
-    if(v.id){
-      result = await db
-        .from("product_variants")
-        .update({
-          size:v.size,
-          stock:v.stock,
-          sku:v.sku
-        })
-        .eq("id",v.id)
-        .eq("product_id",productId);
-    }else{
-      result = await db
-        .from("product_variants")
-        .insert({
-          id:newId(),
-          product_id:productId,
-          size:v.size,
-          stock:v.stock,
-          sku:v.sku
-        });
-    }
+  document.getElementById("productCount").textContent=currentProducts.length;
+  document.getElementById("activeCount").textContent=
+    currentProducts.filter(p=>p.is_active).length;
 
-    if(result.error){
-      showProductMessage("Size/stock error: "+result.error.message);
-      return;
-    }
+  if(!currentProducts.length){
+    list.innerHTML='<p class="muted">No products have been added yet.</p>';
+    return;
   }
 
-  resetProductForm();
-  showProductMessage("Product saved successfully!",true);
-  await loadDashboard();
+  const {data:variants}=await db
+    .from("product_variants")
+    .select("*");
+
+  const variantRows=variants || [];
+
+  list.innerHTML=currentProducts.map(product=>{
+    const productSizes=variantRows.filter(v=>v.product_id===product.id);
+    const totalStock=productSizes.reduce((sum,v)=>sum+Number(v.stock || 0),0);
+    const sizesText=productSizes.length
+      ? productSizes.map(v=>escapeHTML(v.size)+" ("+Number(v.stock)+")").join(", ")
+      : "No sizes added";
+
+    const image=product.image_url
+      ? `<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}">`
+      : `<div style="width:75px;height:85px;background:#eee;border-radius:6px;display:grid;place-items:center;font-size:11px;color:#777">No photo</div>`;
+
+    return `
+      <div class="product">
+        ${image}
+        <div class="product-info">
+          <strong>${escapeHTML(product.name)}</strong>
+          <p>${escapeHTML(product.category)} · ${money(product.price)}</p>
+          <p>${sizesText}</p>
+          <p>Total stock: ${totalStock} · ${product.is_active ? "Active" : "Inactive"}</p>
+          <div class="actions">
+            <button onclick="editProduct('${product.id}')">Edit</button>
+            <button class="danger" onclick="deleteProduct('${product.id}')">Delete</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function editProduct(id){
+  const product=currentProducts.find(p=>p.id===id);
+  if(!product) return;
+
+  const {data:variants,error}=await db
+    .from("product_variants")
+    .select("*")
+    .eq("product_id",id);
+
+  if(error){
+    alert("Could not load product sizes: "+error.message);
+    return;
+  }
+
+  editingProductId=id;
+
+  document.getElementById("productName").value=product.name || "";
+  document.getElementById("category").value=product.category || "";
+  document.getElementById("price").value=product.price ?? "";
+  document.getElementById("comparePrice").value=product.compare_at_price ?? "";
+  document.getElementById("description").value=product.description || "";
+  document.getElementById("imageUrl").value=product.image_url || "";
+  document.getElementById("isActive").checked=!!product.is_active;
+  document.getElementById("imageFile").value="";
+  document.getElementById("sizesContainer").innerHTML="";
+
+  if(variants && variants.length){
+    variants.forEach(v=>addSizeRow(v.size,v.stock));
+  }else{
+    addSizeRow();
+  }
+
+  if(product.image_url){
+    document.getElementById("previewImage").src=product.image_url;
+    document.getElementById("imagePreview").classList.remove("hidden");
+  }else{
+    document.getElementById("imagePreview").classList.add("hidden");
+  }
+
+  document.getElementById("formTitle").textContent="Edit Product";
+  document.getElementById("saveButton").textContent="Update Product";
+  hideMessage("productMessage");
+
+  document.getElementById("productFormPanel").scrollIntoView({behavior:"smooth"});
 }
 
 async function deleteProduct(id){
-  const product = currentProducts.find(p=>p.id===id);
+  const product=currentProducts.find(p=>p.id===id);
   if(!product) return;
 
-  if(!confirm("Delete "+product.name+"? This cannot be undone.")) return;
+  if(!confirm("Delete "+product.name+"? This will also delete its size and stock records.")){
+    return;
+  }
 
-  const {error:variantError} = await db
+  const {error:variantError}=await db
     .from("product_variants")
     .delete()
     .eq("product_id",id);
@@ -504,7 +587,7 @@ async function deleteProduct(id){
     return;
   }
 
-  const {error} = await db
+  const {error}=await db
     .from("products")
     .delete()
     .eq("id",id);
@@ -514,51 +597,99 @@ async function deleteProduct(id){
     return;
   }
 
-  await loadDashboard();
-  alert("Product deleted.");
+  if(editingProductId===id) resetForm();
+
+  await loadProducts();
+  alert("Product deleted successfully.");
 }
 
-document.getElementById("productForm").addEventListener("submit",saveProduct);
+async function loadOrders(){
+  const list=document.getElementById("ordersList");
+  list.innerHTML='<p class="muted">Loading orders...</p>';
 
-document.getElementById("addVariantBtn").addEventListener("click",()=>{
-  addVariantRow();
-});
-
-document.getElementById("cancelEditBtn").addEventListener("click",resetProductForm);
-
-document.getElementById("productsList").addEventListener("click",event=>{
-  const editId = event.target.dataset.edit;
-  const deleteId = event.target.dataset.delete;
-
-  if(editId) editProduct(editId);
-  if(deleteId) deleteProduct(deleteId);
-});
-
-document.getElementById("loginBtn").addEventListener("click",async()=>{
-  message.textContent = "";
-
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
-  const {error} = await db.auth.signInWithPassword({email,password});
+  const {data:orders,error}=await db
+    .from("orders")
+    .select("*")
+    .order("created_at",{ascending:false})
+    .limit(10);
 
   if(error){
-    message.textContent = error.message;
+    document.getElementById("orderCount").textContent="—";
+    list.innerHTML="";
+    showMessage("ordersMessage","Orders could not be loaded: "+error.message);
     return;
   }
 
-  await showDashboard();
+  hideMessage("ordersMessage");
+  document.getElementById("orderCount").textContent=orders.length;
+
+  if(!orders.length){
+    list.innerHTML='<p class="muted">No orders have been recorded yet.</p>';
+    return;
+  }
+
+  const columns=Object.keys(orders[0]);
+
+  const preferred=["id","customer_name","name","phone","total","total_amount","status","created_at"];
+  const shown=preferred.filter(key=>columns.includes(key));
+
+  const fields=shown.length ? shown : columns.slice(0,6);
+
+  list.innerHTML=`
+    <div class="table-wrap">
+      <table>
+        <thead><tr>${fields.map(key=>`<th>${escapeHTML(key.replace(/_/g," "))}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${orders.map(order=>`
+            <tr>
+              ${fields.map(key=>{
+                let value=order[key];
+                if(key==="created_at" && value){
+                  value=new Date(value).toLocaleString();
+                }
+                if(value && typeof value==="object"){
+                  value=JSON.stringify(value);
+                }
+                return `<td>${escapeHTML(value ?? "—")}</td>`;
+              }).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+document.getElementById("imageFile").addEventListener("change",function(){
+  const file=this.files[0];
+
+  if(!file){
+    document.getElementById("imagePreview").classList.add("hidden");
+    return;
+  }
+
+  const previewUrl=URL.createObjectURL(file);
+  document.getElementById("previewImage").src=previewUrl;
+  document.getElementById("imagePreview").classList.remove("hidden");
 });
 
-document.getElementById("refreshBtn").addEventListener("click",loadDashboard);
-
-document.getElementById("logoutBtn").addEventListener("click",async()=>{
-  await db.auth.signOut();
-  location.reload();
+document.getElementById("imageUrl").addEventListener("change",function(){
+  if(this.value.trim()){
+    document.getElementById("previewImage").src=this.value.trim();
+    document.getElementById("imagePreview").classList.remove("hidden");
+  }
 });
 
-resetProductForm();
-showDashboard();
+db.auth.onAuthStateChange((event,session)=>{
+  if(event==="SIGNED_OUT"){
+    document.getElementById("dashboard").classList.add("hidden");
+    document.getElementById("loginPanel").classList.remove("hidden");
+  }
+});
+
+resetForm();
+openDashboard();
 </script>
+
 </body>
 </html>
