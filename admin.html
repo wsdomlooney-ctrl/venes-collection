@@ -123,9 +123,14 @@ async function loadDashboard(){
     .limit(20);
 
   if(pError || oError){
-    alert("Could not load dashboard data. Please check your database settings.");
-    return;
-  }
+  alert(
+    "PRODUCTS ERROR:\n" +
+    (pError ? pError.message : "No error") +
+    "\n\nORDERS ERROR:\n" +
+    (oError ? oError.message : "No error")
+  );
+  return;
+}
 
   document.getElementById("productCount").textContent = products.length;
   document.getElementById("orderCount").textContent = orders.length;
