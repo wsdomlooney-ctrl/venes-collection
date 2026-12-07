@@ -55,8 +55,11 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .detail-card{background:#f5f5f5;padding:12px;border-radius:8px;overflow-wrap:anywhere}
 .detail-card p{margin:5px 0}
-.total-line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}
+.total-line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;gap:12px}
 .total-line.final{font-size:20px;font-weight:bold;border:0}
+.payment-box{background:#f5f5f5;padding:15px;border-radius:8px;margin:15px 0}
+.payment-box .total-line:last-child{border:0}
+.payment-status{font-weight:bold}
 @media(max-width:600px){
 .stats{grid-template-columns:1fr 1fr}
 .sales-stats{grid-template-columns:1fr 1fr}
@@ -102,7 +105,6 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 </div>
 </div>
 
-<!-- SALES OVERVIEW -->
 <div class="panel">
 <h2>Sales Overview</h2>
 <p class="muted small">Summary of your store orders and payment records.</p>
@@ -112,27 +114,22 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 <span>Total Orders</span>
 <strong id="salesTotalOrders">0</strong>
 </div>
-
 <div class="sales-stat">
 <span>Total Order Value</span>
 <strong id="salesOrderValue">GH₵0.00</strong>
 </div>
-
 <div class="sales-stat">
-<span>Fully Paid Order Value</span>
+<span>Amount Received</span>
 <strong id="salesPaidValue">GH₵0.00</strong>
 </div>
-
 <div class="sales-stat">
-<span>Unpaid Order Value</span>
-<strong id="salesUnpaidValue">GH₵0.00</strong>
+<span>Outstanding Balance</span>
+<strong id="salesOutstandingValue">GH₵0.00</strong>
 </div>
-
 <div class="sales-stat">
 <span>Partially Paid Orders</span>
 <strong id="salesPartialCount">0</strong>
 </div>
-
 <div class="sales-stat">
 <span>Delivered Orders</span>
 <strong id="salesDeliveredCount">0</strong>
@@ -140,9 +137,7 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 </div>
 
 <p class="sales-note">
-Cancelled orders are excluded from order value and order totals.
-Fully Paid Order Value includes only orders marked Paid.
-Partially Paid orders are counted separately because the exact amount received is not yet recorded in the database.
+Cancelled orders are excluded from sales totals. Amount Received is calculated from recorded customer payments. Outstanding Balance is the remaining amount on non-cancelled orders.
 </p>
 </div>
 
@@ -253,6 +248,18 @@ function escapeHTML(value){
 }
 
 function money(value){return "GH₵"+Number(value||0).toFixed(2)}
+
+function getPaymentStatus(amountPaid,total){
+  if(amountPaid<=0)return "unpaid";
+  if(amountPaid>=total)return "paid";
+  return "partially_paid";
+}
+
+function paymentStatusLabel(status){
+  return (status||"unpaid")
+    .replace("_"," ")
+    .replace(/\b\w/g,c=>c.toUpperCase());
+}
 
 async function login(){
   const email=document.getElementById("email").value.trim();
@@ -575,24 +582,16 @@ function updateSalesSummary(orders){
     (sum,o)=>sum+Number(o.total||0),0
   );
 
-  const fullyPaidOrders=activeOrders.filter(
-    o=>o.payment_status==="paid"
+  const amountReceived=activeOrders.reduce(
+    (sum,o)=>sum+Number(o.amount_paid||0),0
   );
 
-  const fullyPaidValue=fullyPaidOrders.reduce(
-    (sum,o)=>sum+Number(o.total||0),0
-  );
-
-  const unpaidOrders=activeOrders.filter(
-    o=>!o.payment_status||o.payment_status==="unpaid"
-  );
-
-  const unpaidValue=unpaidOrders.reduce(
-    (sum,o)=>sum+Number(o.total||0),0
+  const outstanding=activeOrders.reduce(
+    (sum,o)=>sum+Math.max(0,Number(o.total||0)-Number(o.amount_paid||0)),0
   );
 
   const partiallyPaidOrders=activeOrders.filter(
-    o=>o.payment_status==="partially_paid"
+    o=>Number(o.amount_paid||0)>0&&Number(o.amount_paid||0)<Number(o.total||0)
   );
 
   const deliveredOrders=activeOrders.filter(
@@ -601,8 +600,8 @@ function updateSalesSummary(orders){
 
   document.getElementById("salesTotalOrders").textContent=activeOrders.length;
   document.getElementById("salesOrderValue").textContent=money(totalOrderValue);
-  document.getElementById("salesPaidValue").textContent=money(fullyPaidValue);
-  document.getElementById("salesUnpaidValue").textContent=money(unpaidValue);
+  document.getElementById("salesPaidValue").textContent=money(amountReceived);
+  document.getElementById("salesOutstandingValue").textContent=money(outstanding);
   document.getElementById("salesPartialCount").textContent=partiallyPaidOrders.length;
   document.getElementById("salesDeliveredCount").textContent=deliveredOrders.length;
 }
@@ -611,7 +610,6 @@ async function loadOrders(){
   const list=document.getElementById("ordersList");
   list.innerHTML='<p class="muted">Loading orders...</p>';
 
-  /* Load all orders for accurate sales figures */
   const {data:orders,error}=await db.from("orders")
     .select("*")
     .order("created_at",{ascending:false});
@@ -628,7 +626,6 @@ async function loadOrders(){
   const allOrders=orders||[];
 
   document.getElementById("orderCount").textContent=allOrders.length;
-
   updateSalesSummary(allOrders);
 
   if(!allOrders.length){
@@ -636,7 +633,6 @@ async function loadOrders(){
     return;
   }
 
-  /* Display the 20 most recent orders */
   const recentOrders=allOrders.slice(0,20);
 
   list.innerHTML=`
@@ -647,20 +643,31 @@ async function loadOrders(){
             <th>Order</th>
             <th>Customer</th>
             <th>Total</th>
+            <th>Paid</th>
+            <th>Balance</th>
+            <th>Payment</th>
             <th>Status</th>
             <th>Details</th>
           </tr>
         </thead>
         <tbody>
-          ${recentOrders.map(order=>`
+          ${recentOrders.map(order=>{
+            const total=Number(order.total||0);
+            const paid=Number(order.amount_paid||0);
+            const balance=Math.max(0,total-paid);
+
+            return `
             <tr>
               <td>${escapeHTML(order.order_number||order.id)}</td>
               <td><strong>${escapeHTML(order.customer_name)}</strong><br>${escapeHTML(order.phone)}</td>
-              <td>${money(order.total)}</td>
+              <td>${money(total)}</td>
+              <td>${money(paid)}</td>
+              <td>${money(balance)}</td>
+              <td>${escapeHTML(paymentStatusLabel(order.payment_status))}</td>
               <td>${escapeHTML(order.status||"pending")}</td>
               <td><button onclick="openOrderDetails('${order.id}')">View Order</button></td>
-            </tr>
-          `).join("")}
+            </tr>`;
+          }).join("")}
         </tbody>
       </table>
     </div>`;
@@ -692,6 +699,10 @@ async function openOrderDetails(orderId){
     content.innerHTML='<div class="message error">Could not load products: '+escapeHTML(itemError.message)+'</div>';
     return;
   }
+
+  const total=Number(order.total||0);
+  const amountPaid=Number(order.amount_paid||0);
+  const balance=Math.max(0,total-amountPaid);
 
   content.innerHTML=`
     <div class="message">
@@ -758,14 +769,47 @@ async function openOrderDetails(orderId){
       <strong>${money(order.discount)}</strong>
     </div>
 
-    <div class="total-line final">
-      <span>Total</span>
-      <strong>${money(order.total)}</strong>
+    <div class="total-line">
+      <span>Order Total</span>
+      <strong>${money(total)}</strong>
+    </div>
+
+    <div class="payment-box">
+      <div class="total-line">
+        <span>Amount Paid</span>
+        <strong>${money(amountPaid)}</strong>
+      </div>
+      <div class="total-line">
+        <span>Outstanding Balance</span>
+        <strong>${money(balance)}</strong>
+      </div>
+      <div class="total-line">
+        <span>Payment Status</span>
+        <strong class="payment-status">${escapeHTML(paymentStatusLabel(order.payment_status))}</strong>
+      </div>
     </div>
 
     <p><strong>Payment method:</strong> ${escapeHTML(order.payment_method||"Not specified")}</p>
 
-    <h3>Update Order</h3>
+    <h3>Record Customer Payment</h3>
+    <p class="muted small">Enter the total amount the customer has paid so far, including any previous deposits.</p>
+
+    <label>Amount Paid So Far (GH₵)</label>
+    <input
+      id="amountPaidInput"
+      type="number"
+      min="0"
+      max="${total}"
+      step="0.01"
+      value="${amountPaid.toFixed(2)}"
+    >
+
+    <p class="muted small">The outstanding balance and payment status will update automatically when you record the payment.</p>
+
+    <div id="paymentUpdateMessage" class="message hidden"></div>
+    <button id="recordPaymentButton" onclick="recordPayment()">Record Payment</button>
+
+    <h3>Update Order Delivery Status</h3>
 
     <label>Order Status</label>
     <select id="editOrderStatus">
@@ -776,20 +820,81 @@ async function openOrderDetails(orderId){
       `).join("")}
     </select>
 
-    <label>Payment Status</label>
-    <select id="editPaymentStatus">
-      ${["unpaid","paid","partially_paid","refunded"].map(s=>`
-        <option value="${s}" ${order.payment_status===s?"selected":""}>
-          ${s.replace("_"," ").replace(/\b\w/g,c=>c.toUpperCase())}
-        </option>
-      `).join("")}
-    </select>
-
     <div id="orderUpdateMessage" class="message hidden"></div>
-    <button id="saveOrderChanges" onclick="saveOrderChanges()">Save Order Changes</button>
+    <button id="saveOrderChanges" onclick="saveOrderChanges()">Save Order Status</button>
   `;
 }
 
+/* RECORD PAYMENT */
+async function recordPayment(){
+  if(!activeOrderId)return;
+
+  const input=document.getElementById("amountPaidInput");
+  const button=document.getElementById("recordPaymentButton");
+  const amount=Number(input.value);
+
+  if(input.value.trim()===""||!Number.isFinite(amount)||amount<0){
+    showMessage("paymentUpdateMessage","Enter a valid payment amount.","error");
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="Recording...";
+
+  const {data:order,error:fetchError}=await db.from("orders")
+    .select("total,payment_status")
+    .eq("id",activeOrderId)
+    .single();
+
+  if(fetchError){
+    button.disabled=false;
+    button.textContent="Record Payment";
+    showMessage("paymentUpdateMessage","Could not verify order total: "+fetchError.message,"error");
+    return;
+  }
+
+  const total=Number(order.total||0);
+
+  if(amount>total){
+    button.disabled=false;
+    button.textContent="Record Payment";
+    showMessage("paymentUpdateMessage","Amount paid cannot be greater than the order total of "+money(total)+".","error");
+    return;
+  }
+
+  if(order.payment_status==="refunded"){
+    button.disabled=false;
+    button.textContent="Record Payment";
+    showMessage("paymentUpdateMessage","This order is marked as refunded. Change its refund record before recording another payment.","error");
+    return;
+  }
+
+  const paymentStatus=getPaymentStatus(amount,total);
+
+  const {error}=await db.from("orders").update({
+    amount_paid:amount,
+    payment_status:paymentStatus
+  }).eq("id",activeOrderId);
+
+  button.disabled=false;
+  button.textContent="Record Payment";
+
+  if(error){
+    showMessage("paymentUpdateMessage","Could not record payment: "+error.message,"error");
+    return;
+  }
+
+  showMessage(
+    "paymentUpdateMessage",
+    "Payment recorded successfully. Status: "+paymentStatusLabel(paymentStatus)+". Outstanding balance: "+money(total-amount)+".",
+    "success"
+  );
+
+  await loadOrders();
+  await openOrderDetails(activeOrderId);
+}
+
+/* UPDATE ORDER DELIVERY STATUS */
 async function saveOrderChanges(){
   if(!activeOrderId)return;
 
@@ -798,22 +903,20 @@ async function saveOrderChanges(){
   button.textContent="Saving...";
 
   const status=document.getElementById("editOrderStatus").value;
-  const paymentStatus=document.getElementById("editPaymentStatus").value;
 
   const {error}=await db.from("orders").update({
-    status,
-    payment_status:paymentStatus
+    status
   }).eq("id",activeOrderId);
 
   button.disabled=false;
-  button.textContent="Save Order Changes";
+  button.textContent="Save Order Status";
 
   if(error){
     showMessage("orderUpdateMessage","Could not update order: "+error.message,"error");
     return;
   }
 
-  showMessage("orderUpdateMessage","Order updated successfully.","success");
+  showMessage("orderUpdateMessage","Order status updated successfully.","success");
   await loadOrders();
 }
 
