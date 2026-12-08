@@ -9,27 +9,38 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f1ef;color:#222;font-family:Arial,sans-serif}
-header{background:#111;color:white;padding:20px}
-header h1{margin:0;font-size:22px}
+header{background:#111;color:white;padding:18px 22px}
+header h1{margin:0;font-size:22px;letter-spacing:2px}
 header p{margin:6px 0 0;color:#ccc;font-size:13px}
-main{max-width:1100px;margin:25px auto;padding:0 15px}
-.panel{background:white;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px #0000000d}
+main{max-width:1200px;margin:22px auto;padding:0 15px}
+.panel{background:white;padding:20px;border-radius:10px;margin-bottom:18px;box-shadow:0 2px 8px #0000000d}
 h2{font-size:19px;margin-top:0}
 h3{font-size:16px}
 label{display:block;font-weight:bold;font-size:13px;margin:14px 0 6px}
 input,textarea,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:6px;font-size:15px}
 input[type=checkbox],input[type=color]{width:auto}
 textarea{min-height:85px}
-button{border:0;padding:12px 16px;border-radius:6px;background:#111;color:white;font-weight:bold;cursor:pointer;margin:5px 4px 5px 0}
+button{border:0;padding:11px 15px;border-radius:6px;background:#111;color:white;font-weight:bold;cursor:pointer;margin:4px}
 button.secondary{background:#666}
 button.danger{background:#b3261e}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
 .muted{color:#777;font-size:13px}
 .small{font-size:12px}
-.hidden{display:none!important}
 .message{padding:12px;background:#f1f1f1;border-radius:6px;margin:12px 0;font-size:14px;overflow-wrap:anywhere}
 .success{background:#e6f5e9;color:#17632a}
 .error{background:#ffeded;color:#a11}
+.admin-layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px;align-items:start}
+.sidebar{background:#171717;color:white;border-radius:10px;padding:16px;position:sticky;top:15px}
+.sidebar-brand{padding:10px 8px 20px;border-bottom:1px solid #444;margin-bottom:12px}
+.sidebar-brand strong{display:block;font-size:23px;letter-spacing:3px}
+.sidebar-brand span{font-size:10px;color:#bbb;letter-spacing:2px}
+.sidebar .nav-btn{display:block;width:100%;text-align:left;background:transparent;color:#ddd;margin:3px 0;padding:12px}
+.sidebar .nav-btn.active,.sidebar .nav-btn:hover{background:#333;color:white}
+.sidebar .logout-btn{width:100%;background:#8e2525;margin-top:20px}
+.admin-content{min-width:0}
+.admin-content main{max-width:none;margin:0;padding:0}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .stats,.sales-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .stat,.sales-stat{background:#f5f5f5;padding:15px;border-radius:8px;min-width:0}
 .stat strong,.sales-stat strong{display:block;font-size:22px;margin-top:7px;overflow-wrap:anywhere}
@@ -57,40 +68,29 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .detail-card,.payment-box{background:#f5f5f5;padding:12px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
 .total-line{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;gap:12px}
-@media(max-width:600px){
+.setting-note{background:#f5f5f5;padding:14px;border-radius:8px;margin:10px 0}
+@media(max-width:760px){
+.admin-layout{grid-template-columns:1fr}
+.sidebar{position:static}
+.sidebar nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.sidebar .nav-btn{margin:0}
 .stats,.sales-stats{grid-template-columns:1fr 1fr}
+}
+@media(max-width:480px){
 .product-tools{grid-template-columns:1fr}
 .product{align-items:flex-start}
 .size-row{grid-template-columns:1fr 1fr}
 .size-row button{grid-column:1/-1}
-<div class="admin-layout hidden" id="adminLayout">
-
-<aside class="sidebar">
-  <div class="sidebar-brand">
-    <strong>VENES</strong>
-    <span>COLLECTION ADMIN</span>
-  </div>
-
-  <button class="nav-btn active" onclick="showPage('dashboardPage',this)">Dashboard</button>
-  <button class="nav-btn" onclick="showPage('productsPage',this)">Products</button>
-  <button class="nav-btn" onclick="showPage('ordersPage',this)">Orders</button>
-  <button class="nav-btn" onclick="showPage('customersPage',this)">Customers</button>
-  <button class="nav-btn" onclick="showPage('paymentsPage',this)">Payments</button>
-  <button class="nav-btn" onclick="showPage('deliveriesPage',this)">Deliveries</button>
-  <button class="nav-btn" onclick="showPage('settingsPage',this)">Settings</button>
-
-  <button class="logout-btn" onclick="logout()">Logout</button>
-</aside>
-
-<div class="admin-content">
-<main>
+.detail-grid{grid-template-columns:1fr}
+.panel{padding:15px}
 }
 </style>
 </head>
 <body>
+
 <header>
 <h1>VENES COLLECTION</h1>
-<p>Store Administration Dashboard</p>
+<p>Store Administration</p>
 </header>
 
 <main>
@@ -105,12 +105,31 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 <div id="loginMessage" class="message hidden"></div>
 </section>
 
-<section id="dashboard" class="hidden">
-<div class="panel">
-<div class="actions" style="justify-content:space-between;align-items:center">
-<h2>Dashboard</h2>
-<button class="secondary" onclick="logout()">Logout</button>
+<div class="admin-layout hidden" id="adminLayout">
+<aside class="sidebar">
+<div class="sidebar-brand">
+<strong>VENES</strong>
+<span>COLLECTION ADMIN</span>
 </div>
+<nav>
+<button class="nav-btn active" onclick="showPage('dashboardPage',this)">Dashboard</button>
+<button class="nav-btn" onclick="showPage('productsPage',this)">Products</button>
+<button class="nav-btn" onclick="showPage('ordersPage',this)">Orders</button>
+<button class="nav-btn" onclick="showPage('customersPage',this)">Customers</button>
+<button class="nav-btn" onclick="showPage('paymentsPage',this)">Payments</button>
+<button class="nav-btn" onclick="showPage('deliveriesPage',this)">Deliveries</button>
+<button class="nav-btn" onclick="showPage('settingsPage',this)">Settings</button>
+</nav>
+<button class="logout-btn" onclick="logout()">Logout</button>
+</aside>
+
+<div class="admin-content">
+
+<main>
+<!-- DASHBOARD -->
+<section id="dashboardPage" class="admin-page">
+<div class="panel">
+<div class="page-heading"><h2>Dashboard Overview</h2><button onclick="refreshAll()">Refresh</button></div>
 <div id="dashboardMessage" class="message hidden"></div>
 <div class="stats">
 <div class="stat">Products<strong id="productCount">0</strong></div>
@@ -118,7 +137,6 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 <div class="stat">Orders<strong id="orderCount">0</strong></div>
 </div>
 </div>
-
 <div class="panel">
 <h2>Sales Overview</h2>
 <div class="sales-stats">
@@ -131,13 +149,20 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 </div>
 <p class="sales-note">Cancelled orders are excluded from sales totals.</p>
 </div>
+<div class="panel">
+<h2>Recent Orders</h2>
+<div id="dashboardRecentOrders"><p class="muted">Loading...</p></div>
+<button onclick="showPageById('ordersPage')">View All Orders</button>
+</div>
+</section>
 
+<!-- PRODUCTS -->
+<section id="productsPage" class="admin-page hidden">
 <div class="panel" id="productFormPanel">
 <h2 id="formTitle">Add New Product</h2>
 <form id="productForm" onsubmit="saveProduct(event)">
 <label>Product Name *</label>
 <input id="productName" required placeholder="e.g. Classic Shirt">
-
 <label>Category *</label>
 <select id="category" required>
 <option value="">Choose category</option>
@@ -145,44 +170,33 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 <option>Trousers</option><option>Hoodies</option><option>Shoes</option>
 <option>Bags</option><option>Accessories</option><option>Other</option>
 </select>
-
 <label>Price (GH₵) *</label>
 <input id="price" type="number" min="0" step="0.01" required>
-
 <label>Compare-at Price (GH₵)</label>
 <input id="comparePrice" type="number" min="0" step="0.01">
-
 <label>Description</label>
 <textarea id="description"></textarea>
-
 <label>Upload Product Photo</label>
 <input id="imageFile" type="file" accept="image/*">
 <p class="muted small">Maximum file size: 5 MB.</p>
-
 <label>Or use an Image URL</label>
 <input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
-
 <div id="imagePreview" class="hidden" style="margin-top:12px">
 <img id="previewImage" alt="Product preview" style="max-width:150px;max-height:150px;object-fit:cover;border-radius:8px">
 </div>
-
 <label style="display:flex;gap:8px;align-items:center">
-<input id="isActive" type="checkbox" checked>
-Product is active and visible
+<input id="isActive" type="checkbox" checked> Product is active and visible
 </label>
-
 <h3>Available Colours</h3>
 <p class="muted small">Choose the colours customers can select.</p>
 <div id="colorsContainer"></div>
 <button type="button" class="secondary" onclick="addColorChoice()">+ Add Colour</button>
-
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
 <h3>Sizes and Shared Stock</h3>
 <button type="button" class="secondary" onclick="addSizeRow()">+ Add Size</button>
 </div>
-<p class="muted small">Enter stock once for each size. All colours share that stock. For example, M = 5 means five pieces available across the colours.</p>
+<p class="muted small">Enter stock once for each size. All colours share that stock.</p>
 <div id="sizesContainer"></div>
-
 <div id="productMessage" class="message hidden"></div>
 <button id="saveButton" type="submit">Save Product</button>
 <button type="button" class="secondary" onclick="resetForm()">Clear Form</button>
@@ -190,7 +204,7 @@ Product is active and visible
 </div>
 
 <div class="panel">
-<h2>Products</h2>
+<h2>Manage Products</h2>
 <p class="muted small">Search, filter and manage your products.</p>
 <div class="product-tools">
 <input id="productSearch" type="search" placeholder="Search product name..." oninput="filterProducts()">
@@ -209,14 +223,63 @@ Product is active and visible
 <button id="nextProductPage" onclick="changeProductPage(1)">Next</button>
 </div>
 </div>
+</section>
 
+<!-- ORDERS -->
+<section id="ordersPage" class="admin-page hidden">
 <div class="panel">
-<h2>Recent Orders</h2>
-<p class="muted small">Select View Order to inspect and manage a customer's order.</p>
+<div class="page-heading"><h2>Customer Orders</h2><button onclick="loadOrders()">Refresh Orders</button></div>
+<p class="muted small">Open an order to view products, record payments or update delivery status.</p>
 <div id="ordersMessage" class="message hidden"></div>
 <div id="ordersList"><p class="muted">Loading orders...</p></div>
 </div>
 </section>
+
+<!-- CUSTOMERS -->
+<section id="customersPage" class="admin-page hidden">
+<div class="panel">
+<h2>Customers</h2>
+<p class="muted small">Customers are grouped by phone number from recorded orders.</p>
+<div id="customersList"><p class="muted">Loading customers...</p></div>
+</div>
+</section>
+
+<!-- PAYMENTS -->
+<section id="paymentsPage" class="admin-page hidden">
+<div class="panel">
+<h2>Payments</h2>
+<p class="muted small">Track payments received and outstanding balances.</p>
+<div id="paymentsList"><p class="muted">Loading payments...</p></div>
+</div>
+</section>
+
+<!-- DELIVERIES -->
+<section id="deliveriesPage" class="admin-page hidden">
+<div class="panel">
+<h2>Deliveries</h2>
+<p class="muted small">Monitor orders awaiting dispatch and completed deliveries.</p>
+<div id="deliveriesList"><p class="muted">Loading deliveries...</p></div>
+</div>
+</section>
+
+<!-- SETTINGS -->
+<section id="settingsPage" class="admin-page hidden">
+<div class="panel">
+<h2>Store Settings and Information</h2>
+<div class="setting-note"><strong>Store:</strong> Venes Collection</div>
+<div class="setting-note"><strong>Tagline:</strong> Everything Style, All in One Place.</div>
+<div class="setting-note"><strong>Customer WhatsApp:</strong> +233 55 958 4979</div>
+<div class="setting-note"><strong>Delivery days:</strong> Tuesday and Friday</div>
+<div class="setting-note"><strong>Within Accra:</strong> Delivery charge depends on the customer's location.</div>
+<div class="setting-note"><strong>Outside Accra:</strong> GH₵15 station dispatch fee. Onward transport is charged separately.</div>
+<div class="setting-note"><strong>Wholesale:</strong> Buy 3 or more pieces of the same product and receive 10% off. Different sizes and colours count together.</div>
+<p class="muted">These are store information reminders. They do not change your live checkout settings.</p>
+<button onclick="showPageById('dashboardPage')">Back to Dashboard</button>
+</div>
+</section>
+</main>
+</div>
+</div>
 </main>
 
 <div id="orderDetailsModal" class="modal">
@@ -235,74 +298,72 @@ const SUPABASE_KEY="sb_publishable_WLeWAXZHOEaN0WQYCqWMdA_jxAucUi_";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentProducts=[];
+let currentOrders=[];
 let editingProductId=null;
 let activeOrderId=null;
 let productPage=1;
 const productsPerPage=10;
 
 function newId(){return crypto.randomUUID()}
-
 function showMessage(id,message,type=""){
  const el=document.getElementById(id);
  el.textContent=message;
  el.className="message";
  if(type)el.classList.add(type);
 }
-
-function hideMessage(id){
- document.getElementById(id).classList.add("hidden");
-}
-
+function hideMessage(id){document.getElementById(id).classList.add("hidden")}
 function escapeHTML(value){
  return String(value??"").replace(/[&<>"']/g,char=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
  }[char]));
 }
-
-function money(value){
- return "GH₵"+Number(value||0).toFixed(2);
-}
-
+function money(value){return "GH₵"+Number(value||0).toFixed(2)}
 function getPaymentStatus(paid,total){
  if(paid<=0)return "unpaid";
  if(paid>=total)return "paid";
  return "partially_paid";
 }
-
 function paymentStatusLabel(status){
  return (status||"unpaid").replace("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 }
 
-/* LOGIN */
+/* PAGE NAVIGATION */
+function showPage(pageId,button){
+ document.querySelectorAll(".admin-page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(pageId).classList.remove("hidden");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(pageId==="customersPage")renderCustomers();
+ if(pageId==="paymentsPage")renderPayments();
+ if(pageId==="deliveriesPage")renderDeliveries();
+}
+function showPageById(pageId){
+ const button=[...document.querySelectorAll(".nav-btn")].find(b=>b.getAttribute("onclick")?.includes(pageId));
+ showPage(pageId,button);
+}
 
+/* LOGIN */
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const button=document.getElementById("loginButton");
-
  if(!email||!password){
   showMessage("loginMessage","Enter your email and password.","error");
   return;
  }
-
  button.disabled=true;
  button.textContent="Signing in...";
  hideMessage("loginMessage");
-
  try{
   const {data,error}=await db.auth.signInWithPassword({email,password});
-
   if(error)throw error;
-
   if(data.user?.app_metadata?.role!=="admin"){
    await db.auth.signOut();
    throw new Error("Access denied. This account does not have administrator permission.");
   }
-
   document.getElementById("loginPanel").classList.add("hidden");
-  document.getElementById("dashboard").classList.remove("hidden");
+  document.getElementById("adminLayout").classList.remove("hidden");
   await loadDashboard();
-
  }catch(error){
   showMessage("loginMessage",error.message,"error");
  }finally{
@@ -310,96 +371,73 @@ async function login(){
   button.textContent="Login";
  }
 }
-
 async function logout(){
  await db.auth.signOut();
- document.getElementById("dashboard").classList.add("hidden");
+ document.getElementById("adminLayout").classList.add("hidden");
  document.getElementById("loginPanel").classList.remove("hidden");
 }
-
 async function openDashboard(){
  const {data,error}=await db.auth.getSession();
  if(error||!data.session)return;
-
  if(data.session.user?.app_metadata?.role!=="admin")return;
-
  document.getElementById("loginPanel").classList.add("hidden");
- document.getElementById("dashboard").classList.remove("hidden");
+ document.getElementById("adminLayout").classList.remove("hidden");
  await loadDashboard();
 }
-
+async function refreshAll(){
+ await loadDashboard();
+ showMessage("dashboardMessage","Store information refreshed.","success");
+}
 async function loadDashboard(){
  await Promise.all([loadProducts(),loadOrders()]);
 }
 
 /* COLOURS AND SIZES */
-
 function addColorChoice(color="#111111"){
  const row=document.createElement("div");
  row.className="color-row";
  row.innerHTML=`
-  <input class="availableColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(color)?color:"#111111"}">
-  <span class="colorCode">${color.toUpperCase()}</span>
-  <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>
- `;
+ <input class="availableColor" type="color" value="${/^#[0-9a-f]{6}$/i.test(color)?color:"#111111"}">
+ <span class="colorCode">${color.toUpperCase()}</span>
+ <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>`;
  row.querySelector(".availableColor").addEventListener("input",function(){
   row.querySelector(".colorCode").textContent=this.value.toUpperCase();
  });
  document.getElementById("colorsContainer").appendChild(row);
 }
-
 function addSizeRow(size="",stock=""){
  const row=document.createElement("div");
  row.className="size-row";
  row.innerHTML=`
-  <div>
-   <label>Size</label>
-   <input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M or One Size">
-  </div>
-  <div>
-   <label>Stock quantity</label>
-   <input class="stockValue" type="number" min="0" step="1" value="${escapeHTML(stock)}" placeholder="0">
-  </div>
-  <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>
- `;
+ <div><label>Size</label><input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M or One Size"></div>
+ <div><label>Stock quantity</label><input class="stockValue" type="number" min="0" step="1" value="${escapeHTML(stock)}" placeholder="0"></div>
+ <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>`;
  document.getElementById("sizesContainer").appendChild(row);
 }
-
 function getColors(){
  const colors=[...document.querySelectorAll(".availableColor")].map(x=>x.value.toUpperCase());
  if(!colors.length)throw new Error("Add at least one product colour.");
  if(new Set(colors).size!==colors.length)throw new Error("You selected the same colour more than once.");
  return colors;
 }
-
 function getSizes(){
  const sizes=[];
-
  for(const row of document.querySelectorAll(".size-row")){
   const size=row.querySelector(".sizeValue").value.trim();
   const raw=row.querySelector(".stockValue").value.trim();
-
   if(!size&&raw==="")continue;
   if(!size||raw==="")throw new Error("Complete every size and stock quantity.");
-
   const stock=Number(raw);
   if(!Number.isInteger(stock)||stock<0)throw new Error("Stock must be a whole number of zero or more.");
-
   sizes.push({size,stock});
  }
-
  if(!sizes.length)throw new Error("Add at least one size and stock quantity.");
  if(new Set(sizes.map(x=>x.size.toLowerCase())).size!==sizes.length){
   throw new Error("Each size should only be added once.");
  }
-
  const colors=getColors();
-
- return colors.flatMap(color=>sizes.map(item=>({
-  color,size:item.size,stock:item.stock
- })));
+ return colors.flatMap(color=>sizes.map(item=>({color,size:item.size,stock:item.stock})));
 }
-
 function resetForm(){
  editingProductId=null;
  document.getElementById("productForm").reset();
@@ -415,48 +453,33 @@ function resetForm(){
 }
 
 /* SAVE PRODUCT */
-
 async function saveProduct(event){
  event.preventDefault();
-
  const button=document.getElementById("saveButton");
  button.disabled=true;
  button.textContent="Saving...";
-
  try{
   const name=document.getElementById("productName").value.trim();
   const category=document.getElementById("category").value;
   const price=Number(document.getElementById("price").value);
   const compareValue=document.getElementById("comparePrice").value.trim();
-
-  if(!name||!category||!Number.isFinite(price)||price<0){
-   throw new Error("Enter a valid product name, category and price.");
-  }
-
+  if(!name||!category||!Number.isFinite(price)||price<0)throw new Error("Enter a valid product name, category and price.");
   const variants=getSizes();
   const productId=editingProductId||newId();
-
   let imageUrl=document.getElementById("imageUrl").value.trim()||null;
   const imageFile=document.getElementById("imageFile").files[0];
-
   if(imageFile){
    if(!imageFile.type.startsWith("image/"))throw new Error("Please choose an image file.");
    if(imageFile.size>5*1024*1024)throw new Error("Image must be under 5 MB.");
-
    showMessage("productMessage","Uploading product photo...");
-
    const extension=(imageFile.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");
    const path=productId+"/"+newId()+"."+extension;
-
    const {error}=await db.storage.from("product-images").upload(path,imageFile,{
     cacheControl:"3600",upsert:false,contentType:imageFile.type
    });
-
    if(error)throw new Error("Photo upload error: "+error.message);
-
    imageUrl=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
   }
-
   const productData={
    id:productId,
    name,
@@ -468,29 +491,18 @@ async function saveProduct(event){
    image_url:imageUrl,
    is_active:document.getElementById("isActive").checked
   };
-
   const {error:productError}=await db.from("products").upsert(productData,{onConflict:"id"});
   if(productError)throw new Error("Product save error: "+productError.message);
-
   const {error:deleteError}=await db.from("product_variants").delete().eq("product_id",productId);
   if(deleteError)throw new Error("Product saved, but old stock could not be replaced: "+deleteError.message);
-
   const {error:variantError}=await db.from("product_variants").insert(
-   variants.map(v=>({
-    product_id:productId,
-    color:v.color,
-    size:v.size,
-    stock:v.stock
-   }))
+   variants.map(v=>({product_id:productId,color:v.color,size:v.size,stock:v.stock}))
   );
-
   if(variantError)throw new Error("Product saved, but stock update failed: "+variantError.message);
-
   resetForm();
   showMessage("productMessage","Product successfully saved.","success");
   productPage=1;
   await loadProducts();
-
  }catch(error){
   showMessage("productMessage",error.message,"error");
  }finally{
@@ -500,126 +512,66 @@ async function saveProduct(event){
 }
 
 /* PRODUCT LIST */
-
-function filterProducts(){
- productPage=1;
- renderProducts();
-}
-
-function changeProductPage(direction){
- productPage+=direction;
- renderProducts();
-}
-
+function filterProducts(){productPage=1;renderProducts()}
+function changeProductPage(direction){productPage+=direction;renderProducts()}
 function renderProducts(){
  const list=document.getElementById("productsList");
  const pagination=document.getElementById("productPagination");
  const search=document.getElementById("productSearch").value.trim().toLowerCase();
  const category=document.getElementById("productCategoryFilter").value;
-
- const filtered=currentProducts.filter(p=>
-  (p.name||"").toLowerCase().includes(search)&&(!category||p.category===category)
- );
-
+ const filtered=currentProducts.filter(p=>(p.name||"").toLowerCase().includes(search)&&(!category||p.category===category));
  if(!filtered.length){
   list.innerHTML='<p class="muted">No products match your search.</p>';
   pagination.classList.add("hidden");
   return;
  }
-
  const pages=Math.ceil(filtered.length/productsPerPage);
  productPage=Math.max(1,Math.min(productPage,pages));
  const start=(productPage-1)*productsPerPage;
  const shown=filtered.slice(start,start+productsPerPage);
-
  list.innerHTML=shown.map(product=>{
   const variants=product._variants||[];
   const sizes=[...new Set(variants.map(v=>v.size))];
   const colors=[...new Set(variants.map(v=>v.color).filter(Boolean))];
-
-  const colorHtml=colors.map(c=>
-   `<span title="${escapeHTML(c)}" style="display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #aaa;background:${/^#[0-9a-f]{6}$/i.test(c)?c:"#777"};margin-right:4px"></span>`
-  ).join("");
-
+  const colorHtml=colors.map(c=>`<span title="${escapeHTML(c)}" style="display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid #aaa;background:${/^#[0-9a-f]{6}$/i.test(c)?c:"#777"};margin-right:4px"></span>`).join("");
   const stockBySize=new Map();
   variants.forEach(v=>stockBySize.set(v.size,Number(v.stock||0)));
   const stockText=[...stockBySize.entries()].map(([s,n])=>`${escapeHTML(s)}: ${n}`).join(" · ");
-
-  const photo=product.image_url
-   ?`<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}">`
-   :`<div class="no-photo"></div>`;
-
-  return `<div class="product">
-   ${photo}
-   <div class="product-info">
-    <strong>${escapeHTML(product.name)}</strong>
-    <p>${escapeHTML(product.category)} · ${money(product.price)}</p>
-    <p>${colorHtml}</p>
-    <p>${stockText||"No stock records"}</p>
-    <p>${product.is_active?"Active":"Inactive"}</p>
-    <div class="actions">
-     <button onclick="editProduct('${product.id}')">Edit</button>
-     <button class="danger" onclick="deleteProduct('${product.id}')">Delete</button>
-    </div>
-   </div>
-  </div>`;
+  const photo=product.image_url?`<img src="${escapeHTML(product.image_url)}" alt="${escapeHTML(product.name)}">`:`<div class="no-photo"></div>`;
+  return `<div class="product">${photo}<div class="product-info">
+  <strong>${escapeHTML(product.name)}</strong>
+  <p>${escapeHTML(product.category)} · ${money(product.price)}</p>
+  <p>${colorHtml}</p><p>${stockText||"No stock records"}</p>
+  <p>${product.is_active?"Active":"Inactive"}</p>
+  <div class="actions"><button onclick="editProduct('${product.id}')">Edit</button><button class="danger" onclick="deleteProduct('${product.id}')">Delete</button></div>
+  </div></div>`;
  }).join("");
-
- document.getElementById("productPageInfo").textContent=
-  `Showing ${start+1}–${Math.min(start+productsPerPage,filtered.length)} of ${filtered.length} · Page ${productPage} of ${pages}`;
-
+ document.getElementById("productPageInfo").textContent=`Showing ${start+1}–${Math.min(start+productsPerPage,filtered.length)} of ${filtered.length} · Page ${productPage} of ${pages}`;
  document.getElementById("previousProductPage").disabled=productPage===1;
  document.getElementById("nextProductPage").disabled=productPage===pages;
  pagination.classList.remove("hidden");
 }
-
 async function loadProducts(){
  const list=document.getElementById("productsList");
  list.innerHTML='<p class="muted">Loading products...</p>';
-
  const {data:products,error}=await db.from("products").select("*").order("created_at",{ascending:false});
-
- if(error){
-  showMessage("productsMessage","Could not load products: "+error.message,"error");
-  return;
- }
-
+ if(error){showMessage("productsMessage","Could not load products: "+error.message,"error");return}
  const {data:variants,error:variantError}=await db.from("product_variants").select("*");
-
- if(variantError){
-  showMessage("productsMessage","Could not load stock: "+variantError.message,"error");
-  return;
- }
-
+ if(variantError){showMessage("productsMessage","Could not load stock: "+variantError.message,"error");return}
  hideMessage("productsMessage");
-
- currentProducts=(products||[]).map(p=>({
-  ...p,
-  _variants:(variants||[]).filter(v=>v.product_id===p.id)
- }));
-
+ currentProducts=(products||[]).map(p=>({...p,_variants:(variants||[]).filter(v=>v.product_id===p.id)}));
  document.getElementById("productCount").textContent=currentProducts.length;
  document.getElementById("activeCount").textContent=currentProducts.filter(p=>p.is_active).length;
-
  renderProducts();
 }
 
-/* EDIT PRODUCT */
-
+/* EDIT AND DELETE PRODUCTS */
 async function editProduct(id){
  const product=currentProducts.find(p=>p.id===id);
  if(!product)return;
-
- const {data:variants,error}=await db.from("product_variants")
-  .select("*").eq("product_id",id);
-
- if(error){
-  alert("Could not load product stock: "+error.message);
-  return;
- }
-
+ const {data:variants,error}=await db.from("product_variants").select("*").eq("product_id",id);
+ if(error){alert("Could not load product stock: "+error.message);return}
  editingProductId=id;
-
  document.getElementById("productName").value=product.name||"";
  document.getElementById("category").value=product.category||"";
  document.getElementById("price").value=product.price??"";
@@ -628,67 +580,43 @@ async function editProduct(id){
  document.getElementById("imageUrl").value=product.image_url||"";
  document.getElementById("isActive").checked=!!product.is_active;
  document.getElementById("imageFile").value="";
-
  document.getElementById("colorsContainer").innerHTML="";
  document.getElementById("sizesContainer").innerHTML="";
-
  const colors=[...new Set((variants||[]).map(v=>v.color).filter(Boolean))];
  colors.forEach(c=>addColorChoice(c));
-
  const uniqueSizes=new Map();
- (variants||[]).forEach(v=>{
-  if(!uniqueSizes.has(v.size))uniqueSizes.set(v.size,v.stock);
- });
-
+ (variants||[]).forEach(v=>{if(!uniqueSizes.has(v.size))uniqueSizes.set(v.size,v.stock)});
  uniqueSizes.forEach((stock,size)=>addSizeRow(size,stock));
-
  if(!colors.length)addColorChoice();
  if(!uniqueSizes.size)addSizeRow();
-
  if(product.image_url){
   document.getElementById("previewImage").src=product.image_url;
   document.getElementById("imagePreview").classList.remove("hidden");
- }else{
-  document.getElementById("imagePreview").classList.add("hidden");
- }
-
+ }else document.getElementById("imagePreview").classList.add("hidden");
  document.getElementById("formTitle").textContent="Edit Product";
  document.getElementById("saveButton").textContent="Update Product";
  hideMessage("productMessage");
-
  document.getElementById("productFormPanel").scrollIntoView({behavior:"smooth"});
 }
-
 async function deleteProduct(id){
  const product=currentProducts.find(p=>p.id===id);
  if(!product||!confirm("Delete "+product.name+"?"))return;
-
  const {error:variantError}=await db.from("product_variants").delete().eq("product_id",id);
- if(variantError){
-  alert("Could not delete stock records: "+variantError.message);
-  return;
- }
-
+ if(variantError){alert("Could not delete stock records: "+variantError.message);return}
  const {error}=await db.from("products").delete().eq("id",id);
- if(error){
-  alert("Could not delete product: "+error.message);
-  return;
- }
-
+ if(error){alert("Could not delete product: "+error.message);return}
  if(editingProductId===id)resetForm();
  await loadProducts();
  alert("Product deleted successfully.");
 }
 
-/* SALES SUMMARY */
-
+/* SALES */
 function updateSalesSummary(orders){
  const active=orders.filter(o=>(o.status||"pending")!=="cancelled");
  const total=active.reduce((s,o)=>s+Number(o.total||0),0);
  const paid=active.reduce((s,o)=>s+Number(o.amount_paid||0),0);
  const partial=active.filter(o=>Number(o.amount_paid||0)>0&&Number(o.amount_paid||0)<Number(o.total||0));
  const delivered=active.filter(o=>o.status==="delivered");
-
  document.getElementById("salesTotalOrders").textContent=active.length;
  document.getElementById("salesOrderValue").textContent=money(total);
  document.getElementById("salesPaidValue").textContent=money(paid);
@@ -698,241 +626,178 @@ function updateSalesSummary(orders){
 }
 
 /* ORDERS */
-
 async function loadOrders(){
  const list=document.getElementById("ordersList");
  list.innerHTML='<p class="muted">Loading orders...</p>';
-
  const {data:orders,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
-
- if(error){
-  showMessage("ordersMessage","Orders could not be loaded: "+error.message,"error");
-  return;
- }
-
+ if(error){showMessage("ordersMessage","Orders could not be loaded: "+error.message,"error");return}
  hideMessage("ordersMessage");
- const all=orders||[];
-
- document.getElementById("orderCount").textContent=all.length;
- updateSalesSummary(all);
-
- if(!all.length){
-  list.innerHTML='<p class="muted">No orders have been recorded yet.</p>';
-  return;
- }
-
- list.innerHTML=`<div class="table-wrap"><table>
+ currentOrders=orders||[];
+ document.getElementById("orderCount").textContent=currentOrders.length;
+ updateSalesSummary(currentOrders);
+ renderOrders();
+ renderRecentOrders();
+ renderCustomers();
+ renderPayments();
+ renderDeliveries();
+}
+function orderTable(orders){
+ if(!orders.length)return '<p class="muted">No orders found.</p>';
+ return `<div class="table-wrap"><table>
  <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Payment</th><th>Status</th><th>Details</th></tr></thead>
- <tbody>${all.slice(0,30).map(o=>{
-  const total=Number(o.total||0);
-  const paid=Number(o.amount_paid||0);
-  return `<tr>
-   <td>${escapeHTML(o.order_number||o.id)}</td>
-   <td><strong>${escapeHTML(o.customer_name)}</strong><br>${escapeHTML(o.phone)}</td>
-   <td>${money(total)}</td>
-   <td>${money(paid)}</td>
-   <td>${money(Math.max(0,total-paid))}</td>
-   <td>${escapeHTML(paymentStatusLabel(o.payment_status))}</td>
-   <td>${escapeHTML(o.status||"pending")}</td>
-   <td><button onclick="openOrderDetails('${o.id}')">View Order</button></td>
-  </tr>`;
+ <tbody>${orders.map(o=>{
+ const total=Number(o.total||0),paid=Number(o.amount_paid||0);
+ return `<tr><td>${escapeHTML(o.order_number||o.id)}</td>
+ <td><strong>${escapeHTML(o.customer_name)}</strong><br>${escapeHTML(o.phone)}</td>
+ <td>${money(total)}</td><td>${money(paid)}</td><td>${money(Math.max(0,total-paid))}</td>
+ <td>${escapeHTML(paymentStatusLabel(o.payment_status))}</td>
+ <td>${escapeHTML(o.status||"pending")}</td>
+ <td><button onclick="openOrderDetails('${o.id}')">View Order</button></td></tr>`;
  }).join("")}</tbody></table></div>`;
 }
+function renderOrders(){document.getElementById("ordersList").innerHTML=orderTable(currentOrders)}
+function renderRecentOrders(){document.getElementById("dashboardRecentOrders").innerHTML=orderTable(currentOrders.slice(0,5))}
 
+/* CUSTOMER PAGE */
+function renderCustomers(){
+ const customers=new Map();
+ currentOrders.forEach(o=>{
+  const key=o.phone||o.customer_name||o.id;
+  if(!customers.has(key))customers.set(key,{name:o.customer_name,phone:o.phone,count:0,total:0});
+  const c=customers.get(key);
+  c.count++;
+  c.total+=Number(o.total||0);
+ });
+ const rows=[...customers.values()];
+ document.getElementById("customersList").innerHTML=rows.length?
+ `<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Phone</th><th>Orders</th><th>Total Order Value</th></tr></thead><tbody>
+ ${rows.map(c=>`<tr><td>${escapeHTML(c.name)}</td><td>${escapeHTML(c.phone)}</td><td>${c.count}</td><td>${money(c.total)}</td></tr>`).join("")}
+ </tbody></table></div>`:'<p class="muted">No customers recorded yet.</p>';
+}
+
+/* PAYMENTS PAGE */
+function renderPayments(){
+ const rows=currentOrders.filter(o=>(o.status||"")!=="cancelled");
+ document.getElementById("paymentsList").innerHTML=rows.length?
+ `<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Received</th><th>Balance</th><th>Status</th><th>Action</th></tr></thead><tbody>
+ ${rows.map(o=>`<tr><td>${escapeHTML(o.order_number||o.id)}</td><td>${escapeHTML(o.customer_name)}<br>${escapeHTML(o.phone)}</td><td>${money(o.total)}</td><td>${money(o.amount_paid)}</td><td>${money(Math.max(0,Number(o.total||0)-Number(o.amount_paid||0)))}</td><td>${escapeHTML(paymentStatusLabel(o.payment_status))}</td><td><button onclick="openOrderDetails('${o.id}')">Manage</button></td></tr>`).join("")}
+ </tbody></table></div>`:'<p class="muted">No payment records yet.</p>';
+}
+
+/* DELIVERIES PAGE */
+function renderDeliveries(){
+ const rows=currentOrders.filter(o=>(o.status||"pending")!=="cancelled");
+ document.getElementById("deliveriesList").innerHTML=rows.length?
+ `<div class="table-wrap"><table><thead><tr><th>Order</th><th>Customer</th><th>Delivery Address</th><th>Status</th><th>Action</th></tr></thead><tbody>
+ ${rows.map(o=>`<tr><td>${escapeHTML(o.order_number||o.id)}</td><td>${escapeHTML(o.customer_name)}<br>${escapeHTML(o.phone)}</td><td>${escapeHTML(o.delivery_address)}</td><td>${escapeHTML(o.status||"pending")}</td><td><button onclick="openOrderDetails('${o.id}')">Update</button></td></tr>`).join("")}
+ </tbody></table></div>`:'<p class="muted">No deliveries recorded yet.</p>';
+}
+
+/* ORDER DETAILS */
 async function openOrderDetails(orderId){
  activeOrderId=orderId;
  const modal=document.getElementById("orderDetailsModal");
  const content=document.getElementById("orderDetailsContent");
-
  modal.style.display="flex";
  content.innerHTML="Loading order details...";
-
  const [{data:order,error:orderError},{data:items,error:itemError}]=await Promise.all([
   db.from("orders").select("*").eq("id",orderId).single(),
   db.from("order_items").select("*").eq("order_id",orderId)
  ]);
-
- if(orderError){
-  content.textContent="Could not load order: "+orderError.message;
-  return;
- }
-
- if(itemError){
-  content.textContent="Could not load ordered products: "+itemError.message;
-  return;
- }
-
- const total=Number(order.total||0);
- const paid=Number(order.amount_paid||0);
-
+ if(orderError){content.textContent="Could not load order: "+orderError.message;return}
+ if(itemError){content.textContent="Could not load ordered products: "+itemError.message;return}
+ const total=Number(order.total||0),paid=Number(order.amount_paid||0);
  content.innerHTML=`
- <div class="message"><strong>Order:</strong> ${escapeHTML(order.order_number||order.id)}
- <br><strong>Date:</strong> ${escapeHTML(new Date(order.created_at).toLocaleString())}</div>
-
+ <div class="message"><strong>Order:</strong> ${escapeHTML(order.order_number||order.id)}<br><strong>Date:</strong> ${escapeHTML(new Date(order.created_at).toLocaleString())}</div>
  <h3>Customer Information</h3>
  <div class="detail-grid">
-  <div class="detail-card"><strong>Name</strong><p>${escapeHTML(order.customer_name)}</p></div>
-  <div class="detail-card"><strong>Phone</strong><p>${escapeHTML(order.phone)}</p></div>
+ <div class="detail-card"><strong>Name</strong><p>${escapeHTML(order.customer_name)}</p></div>
+ <div class="detail-card"><strong>Phone</strong><p>${escapeHTML(order.phone)}</p></div>
  </div>
- <div class="detail-card"><strong>Delivery Address</strong><p>${escapeHTML(order.delivery_address)}</p>
- <strong>Customer Notes</strong><p>${escapeHTML(order.notes||"None")}</p></div>
-
+ <div class="detail-card"><strong>Delivery Address</strong><p>${escapeHTML(order.delivery_address)}</p><strong>Customer Notes</strong><p>${escapeHTML(order.notes||"None")}</p></div>
  <h3>Products Ordered</h3>
- <div class="table-wrap"><table>
- <thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead>
- <tbody>${(items||[]).map(i=>`<tr>
- <td>${escapeHTML(i.product_name)}</td><td>${escapeHTML(i.size||"—")}</td>
- <td>${Number(i.quantity)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td>
- </tr>`).join("")}</tbody></table></div>
-
+ <div class="table-wrap"><table><thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>
+ ${(items||[]).map(i=>`<tr><td>${escapeHTML(i.product_name)}</td><td>${escapeHTML(i.size||"—")}</td><td>${Number(i.quantity)}</td><td>${money(i.unit_price)}</td><td>${money(i.line_total)}</td></tr>`).join("")}
+ </tbody></table></div>
  <h3>Payment Summary</h3>
  <div class="total-line"><span>Subtotal</span><strong>${money(order.subtotal)}</strong></div>
  <div class="total-line"><span>Discount</span><strong>${money(order.discount)}</strong></div>
  <div class="total-line"><span>Order Total</span><strong>${money(total)}</strong></div>
  <div class="payment-box">
-  <div class="total-line"><span>Amount Paid</span><strong>${money(paid)}</strong></div>
-  <div class="total-line"><span>Outstanding Balance</span><strong>${money(Math.max(0,total-paid))}</strong></div>
-  <div class="total-line"><span>Payment Status</span><strong>${escapeHTML(paymentStatusLabel(order.payment_status))}</strong></div>
+ <div class="total-line"><span>Amount Paid</span><strong>${money(paid)}</strong></div>
+ <div class="total-line"><span>Outstanding Balance</span><strong>${money(Math.max(0,total-paid))}</strong></div>
+ <div class="total-line"><span>Payment Status</span><strong>${escapeHTML(paymentStatusLabel(order.payment_status))}</strong></div>
  </div>
  <p><strong>Payment method:</strong> ${escapeHTML(order.payment_method||"Not specified")}</p>
-
  <h3>Record Customer Payment</h3>
  <p class="muted small">Enter the total amount received so far, including previous deposits.</p>
  <label>Amount Paid So Far (GH₵)</label>
  <input id="amountPaidInput" type="number" min="0" max="${total}" step="0.01" value="${paid.toFixed(2)}">
  <div id="paymentUpdateMessage" class="message hidden"></div>
  <button id="recordPaymentButton" onclick="recordPayment()">Record Payment</button>
-
  <h3>Update Delivery Status</h3>
  <label>Order Status</label>
  <select id="editOrderStatus">
- ${["pending","confirmed","processing","dispatched","shipped","delivered","cancelled"].map(s=>
- `<option value="${s}" ${order.status===s?"selected":""}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`
- ).join("")}
+ ${["pending","confirmed","processing","dispatched","shipped","delivered","cancelled"].map(s=>`<option value="${s}" ${order.status===s?"selected":""}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>`).join("")}
  </select>
  <div id="orderUpdateMessage" class="message hidden"></div>
  <button id="saveOrderChanges" onclick="saveOrderChanges()">Save Order Status</button>
- <hr>
- <h3 style="color:#b3261e">Danger Zone</h3>
- <button class="danger" id="deleteOrderButton" onclick="deleteOrder()">Delete Order Permanently</button>
- `;
+ <hr><h3 style="color:#b3261e">Danger Zone</h3>
+ <button class="danger" id="deleteOrderButton" onclick="deleteOrder()">Delete Order Permanently</button>`;
 }
-
 async function recordPayment(){
  if(!activeOrderId)return;
-
  const input=document.getElementById("amountPaidInput");
  const button=document.getElementById("recordPaymentButton");
  const amount=Number(input.value);
-
  if(input.value.trim()===""||!Number.isFinite(amount)||amount<0){
-  showMessage("paymentUpdateMessage","Enter a valid payment amount.","error");
-  return;
+  showMessage("paymentUpdateMessage","Enter a valid payment amount.","error");return;
  }
-
- button.disabled=true;
- button.textContent="Recording...";
-
- const {data:order,error:fetchError}=await db.from("orders")
-  .select("total,payment_status").eq("id",activeOrderId).single();
-
- if(fetchError){
-  button.disabled=false;
-  button.textContent="Record Payment";
-  showMessage("paymentUpdateMessage",fetchError.message,"error");
-  return;
- }
-
+ button.disabled=true;button.textContent="Recording...";
+ const {data:order,error:fetchError}=await db.from("orders").select("total,payment_status").eq("id",activeOrderId).single();
+ if(fetchError){button.disabled=false;button.textContent="Record Payment";showMessage("paymentUpdateMessage",fetchError.message,"error");return}
  const total=Number(order.total||0);
-
- if(amount>total){
-  button.disabled=false;
-  button.textContent="Record Payment";
-  showMessage("paymentUpdateMessage","Amount paid cannot exceed the order total.","error");
-  return;
- }
-
- if(order.payment_status==="refunded"){
-  button.disabled=false;
-  button.textContent="Record Payment";
-  showMessage("paymentUpdateMessage","This order is marked as refunded.","error");
-  return;
- }
-
- const {error}=await db.from("orders").update({
-  amount_paid:amount,
-  payment_status:getPaymentStatus(amount,total)
- }).eq("id",activeOrderId);
-
- button.disabled=false;
- button.textContent="Record Payment";
-
- if(error){
-  showMessage("paymentUpdateMessage","Could not record payment: "+error.message,"error");
-  return;
- }
-
+ if(amount>total){button.disabled=false;button.textContent="Record Payment";showMessage("paymentUpdateMessage","Amount paid cannot exceed the order total.","error");return}
+ if(order.payment_status==="refunded"){button.disabled=false;button.textContent="Record Payment";showMessage("paymentUpdateMessage","This order is marked as refunded.","error");return}
+ const {error}=await db.from("orders").update({amount_paid:amount,payment_status:getPaymentStatus(amount,total)}).eq("id",activeOrderId);
+ button.disabled=false;button.textContent="Record Payment";
+ if(error){showMessage("paymentUpdateMessage","Could not record payment: "+error.message,"error");return}
  showMessage("paymentUpdateMessage","Payment recorded successfully.","success");
  await loadOrders();
  await openOrderDetails(activeOrderId);
 }
-
 async function saveOrderChanges(){
  if(!activeOrderId)return;
-
  const button=document.getElementById("saveOrderChanges");
- button.disabled=true;
- button.textContent="Saving...";
-
+ button.disabled=true;button.textContent="Saving...";
  const status=document.getElementById("editOrderStatus").value;
  const {error}=await db.from("orders").update({status}).eq("id",activeOrderId);
-
- button.disabled=false;
- button.textContent="Save Order Status";
-
- if(error){
-  showMessage("orderUpdateMessage","Could not update order: "+error.message,"error");
-  return;
- }
-
+ button.disabled=false;button.textContent="Save Order Status";
+ if(error){showMessage("orderUpdateMessage","Could not update order: "+error.message,"error");return}
  showMessage("orderUpdateMessage","Order status updated successfully.","success");
  await loadOrders();
 }
-
 async function deleteOrder(){
  if(!activeOrderId)return;
-
  if(!confirm("Permanently delete this order and its related items? This cannot be undone."))return;
-
  const {error}=await db.from("orders").delete().eq("id",activeOrderId);
-
- if(error){
-  showMessage("orderUpdateMessage","Could not delete order: "+error.message,"error");
-  return;
- }
-
+ if(error){showMessage("orderUpdateMessage","Could not delete order: "+error.message,"error");return}
  closeOrderDetails();
  await loadOrders();
  showMessage("ordersMessage","Order deleted successfully.","success");
 }
-
 function closeOrderDetails(){
  document.getElementById("orderDetailsModal").style.display="none";
  activeOrderId=null;
 }
 
 /* IMAGE PREVIEW */
-
 document.getElementById("imageFile").addEventListener("change",function(){
  const file=this.files[0];
- if(!file){
-  document.getElementById("imagePreview").classList.add("hidden");
-  return;
- }
+ if(!file){document.getElementById("imagePreview").classList.add("hidden");return}
  document.getElementById("previewImage").src=URL.createObjectURL(file);
  document.getElementById("imagePreview").classList.remove("hidden");
 });
-
 document.getElementById("imageUrl").addEventListener("change",function(){
  if(this.value.trim()){
   document.getElementById("previewImage").src=this.value.trim();
@@ -941,14 +806,12 @@ document.getElementById("imageUrl").addEventListener("change",function(){
 });
 
 /* STARTUP */
-
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
-  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("adminLayout").classList.add("hidden");
   document.getElementById("loginPanel").classList.remove("hidden");
  }
 });
-
 resetForm();
 openDashboard();
 </script>
