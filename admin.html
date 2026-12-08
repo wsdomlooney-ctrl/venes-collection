@@ -165,11 +165,23 @@ Product is active and visible
 </label>
 
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
-<h3 style="font-size:16px">Colours, Sizes and Stock</h3>
-<button type="button" class="secondary" onclick="addSizeRow()">+ Add Colour / Size</button>
+<div style="margin-top:20px">
+  <h3 style="font-size:16px">Available Colours</h3>
+  <p class="muted small">Add every colour customers can choose. Each colour is added only once.</p>
+  <div id="colorsContainer"></div>
+  <button type="button" class="secondary" onclick="addColorChoice()">+ Add Colour</button>
 </div>
 
-<p class="muted small">Choose a colour using the colour picker, then enter its size and stock. Add a separate row for every colour-and-size combination. Use One Size for products without clothing sizes.</p>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px">
+  <h3 style="font-size:16px">Sizes and Shared Stock</h3>
+  <button type="button" class="secondary" onclick="addSizeRow()">+ Add Size</button>
+</div>
+
+<p class="muted small">
+  Enter each size and its stock once. All selected colours share that stock.
+  For example, M = 5 means five pieces are available in every colour.
+</p>
+
 <div id="sizesContainer"></div>
 
 <div id="productMessage" class="message hidden"></div>
