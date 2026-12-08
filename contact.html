@@ -4,75 +4,179 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Contact | Venes Collection</title>
-  <meta name="description" content="Contact Venes Collection in Accra, Ghana, for orders, enquiries and delivery information.">
+
+  <title>Collection | Venes Collection</title>
+
+  <meta name="description" content="Explore fashion and lifestyle essentials for men and women at Venes Collection, Accra, Ghana.">
+  <meta name="theme-color" content="#f3f1ef">
+
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
+
 <body>
 
 <header class="header">
+
+  <button class="menu-toggle" aria-label="Open menu">☰</button>
+
   <a href="index.html" class="brand">
     <img src="venes-logo.jpg" alt="Venes Collection">
   </a>
-  <nav class="navigation">
+
+  <nav class="navigation" id="mobile-navigation">
     <a href="index.html">HOME</a>
     <a href="shop.html">SHOP</a>
     <a href="collection.html">COLLECTION</a>
     <a href="about.html">ABOUT</a>
     <a href="contact.html">CONTACT</a>
   </nav>
+
+  <div class="header-icons">
+
+    <a href="https://wa.me/233559584979"
+       target="_blank"
+       rel="noopener noreferrer"
+       aria-label="WhatsApp"
+       class="social-icon">
+      <i class="fa-brands fa-whatsapp"></i>
+    </a>
+
+    <button aria-label="Search">⌕</button>
+    <button aria-label="Account">♙</button>
+    <button aria-label="Shopping Bag">♧</button>
+
+  </div>
+
 </header>
 
 <main>
+
   <section class="shop-intro">
-    <p class="eyebrow">WE'RE HERE TO HELP</p>
-    <h1>CONTACT US</h1>
 
-    <p><strong>Venes Collection — Everything Style, All in One Place.</strong></p>
+    <p class="eyebrow">VENES COLLECTION</p>
 
-    <p>
-      Have a question about a product, an order or delivery?
-      Get in touch with us. We'd be happy to assist you.
-    </p>
-
-    <p><strong>WhatsApp / Phone</strong></p>
-    <p>055 958 4979</p>
-
-    <a href="https://wa.me/233559584979" class="shop-button" target="_blank" rel="noopener">
-      CHAT WITH US ON WHATSAPP
-    </a>
-
-    <p><strong>Location</strong></p>
-    <p>Accra, Ghana</p>
-
-    <p><strong>Delivery Days</strong></p>
-    <p>Our regular delivery days are Tuesdays and Fridays.</p>
-    <p>Please contact us to confirm the delivery schedule for your order.</p>
-
-    <p><strong>Delivery Information</strong></p>
+    <h1>EXPLORE THE COLLECTION</h1>
 
     <p>
-      <strong>Within Accra:</strong>
-      Delivery charges depend on your location. Our team will confirm
-      the rider fee with you before delivery.
+      Discover fashion and lifestyle essentials for men and women.
+      Find your style and express your confidence.
     </p>
 
-    <p>
-      <strong>Outside Accra:</strong>
-      A GH₵15 dispatch fee covers delivery from our location to the
-      station. Customers pay the onward transport fare separately
-      when collecting their package.
-    </p>
+    <p>Everything Style, All in One Place.</p>
 
-    <p><strong>Social Media</strong></p>
-    <p>Instagram: Coming soon</p>
-
-    <p>
-      Thank you for choosing Venes Collection.
-      We look forward to serving you.
-    </p>
   </section>
+
+  <section id="shop">
+
+    <div class="categories">
+      <button class="category active" data-category="all">ALL</button>
+    </div>
+
+    <div class="products">
+      <p>Loading our collection...</p>
+    </div>
+
+  </section>
+
+  <section class="campaign">
+
+    <div class="campaign-content">
+
+      <p>VENES COLLECTION</p>
+
+      <h2>
+        MAKE YOUR<br>
+        STATEMENT
+      </h2>
+
+      <span>STYLE FOR EVERY LIFESTYLE</span>
+
+      <a href="shop.html" class="campaign-button">
+        SHOP ALL PRODUCTS
+      </a>
+
+    </div>
+
+  </section>
+
 </main>
+
+<footer>
+
+  <div class="footer-content">
+
+    <div class="footer-brand">
+
+      <h2>VENES</h2>
+
+      <p>
+        Fashion and lifestyle essentials for men and women.
+        Based in Accra, Ghana.
+        Everything Style, All in One Place.
+      </p>
+
+      <div class="socials">
+        <a href="https://wa.me/233559584979"
+           target="_blank"
+           rel="noopener noreferrer">
+          WHATSAPP
+        </a>
+      </div>
+
+    </div>
+
+    <div class="footer-column">
+      <h3>SHOP</h3>
+      <a href="shop.html">Shop All</a>
+      <a href="collection.html">Our Collection</a>
+    </div>
+
+    <div class="footer-column">
+      <h3>COMPANY</h3>
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact Us</a>
+    </div>
+
+    <div class="footer-column">
+      <h3>HELP &amp; SUPPORT</h3>
+      <a href="contact.html">Delivery Information</a>
+      <a href="returns.html">Returns &amp; Exchanges</a>
+      <a href="privacy.html">Privacy Policy</a>
+    </div>
+
+  </div>
+
+  <div class="footer-delivery">
+
+    <p><strong>DELIVERY DAYS: TUESDAY &amp; FRIDAY</strong></p>
+
+    <p>
+      Accra delivery fees depend on customer location.
+      Outside Accra, a GH₵15 station dispatch fee applies.
+      Customers pay onward transport separately.
+    </p>
+
+  </div>
+
+  <div class="footer-bottom">
+
+    <p>© 2026 VENES COLLECTION. ALL RIGHTS RESERVED.</p>
+
+    <div>
+      <a href="privacy.html">PRIVACY POLICY</a>
+      <a href="returns.html">RETURNS POLICY</a>
+      <a href="contact.html">CONTACT</a>
+    </div>
+
+  </div>
+
+</footer>
+
+<!-- SUPABASE MUST LOAD BEFORE THE SHOP SCRIPT -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+
+<script src="script.js"></script>
 
 </body>
 </html>
