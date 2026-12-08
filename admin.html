@@ -244,6 +244,51 @@ button, input, select, textarea {
 .status-dispatched,.status-shipped{background:#e5f4ff;color:#075985}
 .status-delivered{background:#e5f5e9;color:#17632a}
 .status-cancelled{background:#ffeded;color:#a11}
+.order-progress{
+ margin:15px 0 25px;
+ padding:18px 12px;
+ background:#f7f5f2;
+ border-radius:12px;
+}
+.progress-steps{
+ display:flex;
+ justify-content:space-between;
+ gap:5px;
+}
+.progress-step{
+ flex:1;
+ text-align:center;
+ color:#999;
+ font-size:11px;
+}
+.progress-step span{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ width:27px;
+ height:27px;
+ margin:0 auto 7px;
+ border-radius:50%;
+ background:#ddd;
+ color:#555;
+ font-weight:700;
+}
+.progress-step.completed span{
+ background:#246b45;
+ color:white;
+}
+.progress-step.current span{
+ background:#b58a45;
+ color:white;
+}
+.progress-step.completed,
+.progress-step.current{
+ color:#222;
+ font-weight:700;
+}
+.progress-step small{
+ text-transform:capitalize;
+}
 </style>
 </head>
 <body>
@@ -908,6 +953,18 @@ async function openOrderDetails(orderId){
  <input id="amountPaidInput" type="number" min="0" max="${total}" step="0.01" value="${paid.toFixed(2)}">
  <div id="paymentUpdateMessage" class="message hidden"></div>
  <button id="recordPaymentButton" onclick="recordPayment()">Record Payment</button>
+ <div class="order-progress">
+ ${(()=>{
+  const steps=["pending","confirmed","processing","dispatched","shipped","delivered"];
+  const current=steps.indexOf((order.status||"pending").toLowerCase());
+  if(order.status==="cancelled")return '<p class="status-cancelled">This order has been cancelled.</p>';
+  return `<div class="progress-steps">${steps.map((step,index)=>`
+   <div class="progress-step ${index<current?"completed":index===current?"current":""}">
+    <span>${index<current?"✓":index+1}</span>
+    <small>${step}</small>
+   </div>`).join("")}</div>`;
+ })()}
+ </div>
  <h3>Update Delivery Status</h3>
  <label>Order Status</label>
  <select id="editOrderStatus">
