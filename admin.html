@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -452,8 +451,7 @@ async function saveProduct(event){
     button.textContent=editingProductId?"Update Product":"Save Product";
   }
 }
-
-/* PRODUCT SEARCH, FILTER AND PAGINATION */
+  /* PRODUCT SEARCH, FILTER AND PAGINATION */
 
 function filterProducts(){
   productPage=1;
@@ -809,10 +807,14 @@ async function openOrderDetails(orderId){
 
     <div id="orderUpdateMessage" class="message hidden"></div>
     <button id="saveOrderChanges" onclick="saveOrderChanges()">Save Order Status</button>
+
+    <hr style="border:0;border-top:1px solid #eee;margin:22px 0">
+    <h3 style="color:#b3261e">Danger Zone</h3>
+    <p class="muted small">Permanently delete this order and its related order items. This cannot be undone.</p>
+    <button id="deleteOrderButton" class="danger" onclick="deleteOrder()">Delete Order Permanently</button>
   `;
 }
-
-/* RECORD PAYMENT */
+  /* RECORD PAYMENT */
 
 async function recordPayment(){
   if(!activeOrderId)return;
@@ -901,10 +903,61 @@ async function saveOrderChanges(){
   await loadOrders();
 }
 
+/* PERMANENTLY DELETE ORDER */
+
+async function deleteOrder(){
+  if(!activeOrderId)return;
+
+  const button=document.getElementById("deleteOrderButton");
+  button.disabled=true;
+  button.textContent="Checking order...";
+
+  const {data:order,error:fetchError}=await db.from("orders")
+    .select("order_number,customer_name")
+    .eq("id",activeOrderId)
+    .single();
+
+  if(fetchError){
+    button.disabled=false;
+    button.textContent="Delete Order Permanently";
+    showMessage("orderUpdateMessage","Could not verify this order: "+fetchError.message,"error");
+    return;
+  }
+
+  const orderLabel=order.order_number||activeOrderId;
+  const customer=order.customer_name||"this customer";
+
+  if(!confirm(
+    "PERMANENTLY DELETE order "+orderLabel+" for "+customer+
+    "?\n\nThis also deletes its related order items. This action cannot be undone."
+  )){
+    button.disabled=false;
+    button.textContent="Delete Order Permanently";
+    return;
+  }
+
+  button.textContent="Deleting...";
+
+  const {error}=await db.from("orders").delete().eq("id",activeOrderId);
+
+  if(error){
+    button.disabled=false;
+    button.textContent="Delete Order Permanently";
+    showMessage("orderUpdateMessage","Could not delete order: "+error.message,"error");
+    return;
+  }
+
+  closeOrderDetails();
+  await loadOrders();
+  showMessage("ordersMessage","Order "+orderLabel+" was permanently deleted.","success");
+}
+
 function closeOrderDetails(){
   document.getElementById("orderDetailsModal").style.display="none";
   activeOrderId=null;
 }
+
+/* IMAGE PREVIEW */
 
 document.getElementById("imageFile").addEventListener("change",function(){
   const file=this.files[0];
@@ -925,6 +978,8 @@ document.getElementById("imageUrl").addEventListener("change",function(){
   }
 });
 
+/* AUTHENTICATION */
+
 db.auth.onAuthStateChange((event)=>{
   if(event==="SIGNED_OUT"){
     document.getElementById("dashboard").classList.add("hidden");
@@ -934,6 +989,7 @@ db.auth.onAuthStateChange((event)=>{
 
 resetForm();
 openDashboard();
+
 </script>
 </body>
 </html>
