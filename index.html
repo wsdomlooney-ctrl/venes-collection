@@ -12,12 +12,13 @@
 
   <meta name="theme-color" content="#f3f1ef">
 
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
 
   <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
   <style>
+    /* HEADER ICONS */
     .header-icons {
       display: flex;
       align-items: center;
@@ -87,6 +88,33 @@
       display: none;
     }
 
+    /* LARGER TRANSPARENT HEADER LOGO */
+    .brand {
+      width: 185px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .brand img {
+      display: block;
+      width: 100%;
+      max-height: 66px;
+      object-fit: contain;
+      background: transparent;
+    }
+
+    /* LARGER HOMEPAGE LOGO */
+    .hero-logo {
+      display: block;
+      width: 155px;
+      max-height: 170px;
+      height: auto;
+      margin: 0 auto 20px;
+      object-fit: contain;
+      background: transparent;
+    }
+
     @media (max-width: 650px) {
       .header-icons {
         gap: 5px;
@@ -101,6 +129,20 @@
       .header-icons .header-action svg {
         width: 22px;
         height: 22px;
+      }
+
+      .brand {
+        width: 125px;
+      }
+
+      .brand img {
+        max-height: 54px;
+      }
+
+      .hero-logo {
+        width: 125px;
+        max-height: 140px;
+        margin-bottom: 16px;
       }
     }
   </style>
@@ -126,7 +168,7 @@
     </button>
 
     <a href="index.html" class="brand" aria-label="Venes Collection home">
-      <img src="venes-logo.jpg" alt="Venes Collection">
+      <img src="Venes-logo.png.png" alt="Venes Collection">
     </a>
 
     <nav class="navigation" id="mobile-navigation">
@@ -137,10 +179,9 @@
       <a href="contact.html">CONTACT</a>
     </nav>
 
-    <!-- PREMIUM HEADER ICONS -->
+    <!-- HEADER ICONS -->
     <div class="header-icons">
 
-      <!-- WHATSAPP -->
       <a href="https://wa.me/233559584979"
         target="_blank"
         rel="noopener noreferrer"
@@ -160,11 +201,10 @@
           fill="none" stroke="currentColor"
           stroke-width="1.5" stroke-linecap="round"
           stroke-linejoin="round" aria-hidden="true">
-
           <circle cx="10.8" cy="10.8" r="7.2"/>
           <path d="m16.2 16.2 4.3 4.3"/>
-
         </svg>
+
       </button>
 
       <!-- ACCOUNT -->
@@ -176,11 +216,10 @@
           fill="none" stroke="currentColor"
           stroke-width="1.5" stroke-linecap="round"
           stroke-linejoin="round" aria-hidden="true">
-
           <circle cx="12" cy="8" r="3.4"/>
           <path d="M4.5 20.5c.6-3.8 3.3-6 7.5-6s6.9 2.2 7.5 6"/>
-
         </svg>
+
       </button>
 
       <!-- SHOPPING BAG -->
@@ -192,10 +231,8 @@
           fill="none" stroke="currentColor"
           stroke-width="1.5" stroke-linecap="round"
           stroke-linejoin="round" aria-hidden="true">
-
           <path d="M5 8.5h14l1 12H4l1-12Z"/>
           <path d="M9 9V6.5a3 3 0 0 1 6 0V9"/>
-
         </svg>
 
         <span class="bag-count"
@@ -213,7 +250,7 @@
     <!-- HERO -->
     <section class="shop-intro">
 
-      <img src="venes-logo.jpg"
+      <img src="Venes-logo.png.png"
         alt="Venes Collection"
         class="hero-logo">
 
