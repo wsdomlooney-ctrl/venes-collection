@@ -1,763 +1,259 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta charset="UTF-8">
+  <title>VENES COLLECTION | Official Store</title>
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Venes Collection — contemporary fashion for everyday confidence.">
 
-<title>VENES COLLECTION | Official Store</title>
+  <meta name="theme-color" content="#f3f1ef">
 
-<meta name="description"
-content="Venes Collection — contemporary fashion for everyday confidence.">
+  <link rel="stylesheet" href="style.css">
 
-<link rel="stylesheet" href="style.css">
-<link
-rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 </head>
 
 <body>
 
-<!-- =========================================================
-HEADER
-========================================================= -->
+  <!-- HEADER -->
+  <header class="header">
 
-<header class="header">
+    <button class="menu-toggle" aria-label="Open menu">
+      ☰
+    </button>
 
-<button class="menu-toggle" aria-label="Open menu">
-☰
-</button>
+    <a href="index.html" class="brand">
+      <img src="venes-logo.jpg" alt="Venes Collection">
+    </a>
 
-<a href="index.html" class="brand">
-<img src="venes-logo.jpg" alt="Venes Collection">
-</a>
+    <nav class="navigation" id="mobile-navigation">
+      <a href="index.html">HOME</a>
+      <a href="shop.html">SHOP</a>
+      <a href="collection.html">COLLECTION</a>
+      <a href="about.html">ABOUT</a>
+      <a href="contact.html">CONTACT</a>
+    </nav>
 
-<nav class="navigation" id="mobile-navigation">
+    <div class="header-icons">
 
-<a href="index.html">HOME</a>
+      <a href="https://www.tiktok.com/@veronica.doeveve"
+        target="_blank" rel="noopener noreferrer"
+        aria-label="TikTok" class="social-icon">
+        <i class="fa-brands fa-tiktok"></i>
+      </a>
 
-<a href="shop.html">SHOP</a>
+      <a href="https://wa.me/233559584979"
+        target="_blank" rel="noopener noreferrer"
+        aria-label="WhatsApp" class="social-icon">
+        <i class="fa-brands fa-whatsapp"></i>
+      </a>
 
-<a href="collection.html">COLLECTION</a>
+      <button aria-label="Search">⌕</button>
+      <button aria-label="Account">♙</button>
+      <button aria-label="Shopping Bag">♧</button>
 
-<a href="about.html">ABOUT</a>
+    </div>
 
-<a href="contact.html">CONTACT</a>
+  </header>
 
-</nav>
 
-<div class="header-icons">
+  <!-- MAIN CONTENT -->
+  <main>
 
-<a
-href="https://www.tiktok.com/@veronica.doeveve"
-target="_blank"
-rel="noopener noreferrer"
-aria-label="TikTok"
-class="social-icon">
-<i class="fa-brands fa-tiktok"></i>
-</a>
+    <!-- HERO -->
+    <section class="shop-intro">
 
-<a
-href="https://wa.me/233559584979"
-target="_blank"
-rel="noopener noreferrer"
-aria-label="WhatsApp"
-class="social-icon">
-<i class="fa-brands fa-whatsapp"></i>
-</a>
+      <img src="venes-logo.jpg"
+        alt="Venes Collection"
+        class="hero-logo">
 
-<button aria-label="Search">⌕</button>
+      <p class="eyebrow">VENES COLLECTION</p>
 
-<button aria-label="Account">♙</button>
+      <h1>SHOP THE COLLECTION</h1>
 
-<button aria-label="Shopping Bag">♧</button>
+      <p>
+        Discover contemporary fashion made for your everyday style.
+      </p>
 
-</div>
+      <a href="#shop" class="shop-button">
+        SHOP NOW
+      </a>
 
+    </section>
 
 
-</header>
+    <!-- CATEGORIES -->
+    <section id="shop">
 
+      <div class="categories">
+        <button class="category active"
+          data-category="all">ALL</button>
+      </div>
 
-<!-- =========================================================
-MAIN
-========================================================= -->
+      <!-- Products are loaded automatically from Supabase -->
+      <div class="products">
+        <p>Loading our collection...</p>
+      </div>
 
-<main>
+    </section>
 
 
-<!-- =========================================================
-HERO
-========================================================= -->
+    <!-- COLLECTION BANNER -->
+    <section class="campaign" id="collection">
 
-<section class="shop-intro">
+      <div class="campaign-content">
 
-<img
-src="venes-logo.jpg"
-alt="Venes Collection"
-class="hero-logo">
+        <p>VENES COLLECTION</p>
 
-<p class="eyebrow">
-VENES COLLECTION
-</p>
+        <h2>
+          MAKE YOUR<br>
+          STATEMENT
+        </h2>
 
-<h1>
-SHOP THE COLLECTION
-</h1>
+        <span>NEW SEASON COLLECTION</span>
 
-<p>
-Discover contemporary fashion made for your everyday style.
-</p>
+        <a href="collection.html" class="campaign-button">
+          SHOP COLLECTION
+        </a>
 
-<a href="#shop" class="shop-button">
-SHOP NOW
-</a>
+      </div>
 
-</section>
+    </section>
 
 
-<!-- =========================================================
-     CATEGORIES
-========================================================= -->
+    <!-- ABOUT -->
+    <section class="about" id="about">
 
-<div class="categories">
+      <div class="about-content">
 
-  <button class="category active" data-category="all">
-    ALL
-  </button>
+        <p class="small-title">ABOUT VENES</p>
 
-  <button class="category" data-category="new">
-    ALL NEW
-  </button>
+        <h2>
+          STYLE THAT<br>
+          STANDS OUT.
+        </h2>
 
-  <button class="category" data-category="best">
-    BEST SELLER
-  </button>
+        <p>
+          <strong>Quality you can feel. Style you can afford.</strong>
+        </p>
 
-  <button class="category" data-category="dresses">
-    DRESSES
-  </button>
+        <p>
+          Venes Collection brings together thoughtfully selected
+          fashion pieces made for modern living. From everyday
+          essentials to standout pieces, we make quality fashion
+          accessible without compromising on style.
+        </p>
 
-  <button class="category" data-category="heels">
-    HEELS
-  </button>
+        <a href="about.html" class="about-button">
+          DISCOVER VENES
+        </a>
 
-  <button class="category" data-category="slippers">
-    SLIPPERS
-  </button>
+      </div>
 
-  <button class="category" data-category="pants">
-    PANTS
-  </button>
+    </section>
 
-  <button class="category" data-category="accessories">
-    ACCESSORIES
-  </button>
+  </main>
 
-</div>
 
+  <!-- FOOTER -->
+  <footer id="contact">
 
+    <div class="footer-content">
 
-<!-- =========================================================
-PRODUCTS
-========================================================= -->
+      <div class="footer-brand">
 
-<section class="products">
+        <h2>VENES</h2>
 
+        <p>
+          Contemporary fashion from Accra, Ghana.
+          Designed for confidence. Made for your lifestyle.
+        </p>
 
-<!-- PRODUCT 1 -->
+        <div class="socials">
 
-<article class="product-card" data-category="best">
+          <a href="https://www.tiktok.com/@veronica.doeveve"
+            target="_blank" rel="noopener noreferrer">
+            TIKTOK
+          </a>
 
-<div class="product-image">
+          <a href="https://wa.me/233559584979"
+            target="_blank" rel="noopener noreferrer">
+            WHATSAPP
+          </a>
 
-<img
-src="IMG_0075.jpeg"
-alt="Venes Blue Sandals">
+        </div>
 
-</div>
+      </div>
 
-<div class="product-details">
 
-<h3>
-Venes Blue Sandals
-</h3>
+      <div class="footer-column">
 
-<p class="price">
-GH₵ 120
-</p>
+        <h3>SHOP</h3>
 
-<div class="product-bottom">
+        <a href="shop.html">New Arrivals</a>
+        <a href="shop.html">Best Sellers</a>
+        <a href="shop.html">Dresses</a>
+        <a href="shop.html">Heels</a>
+        <a href="shop.html">Pants</a>
+        <a href="shop.html">Accessories</a>
 
-<div class="rating">
-★★★★★ <span>(128)</span>
-</div>
+      </div>
 
-<button
-class="bag-button"
-aria-label="Add to bag">
-♧
-</button>
 
-</div>
+      <div class="footer-column">
 
-</div>
+        <h3>COMPANY</h3>
 
-</article>
+        <a href="about.html">About Us</a>
+        <a href="collection.html">Our Story</a>
+        <a href="contact.html">Contact Us</a>
 
+      </div>
 
-<!-- PRODUCT 2 -->
 
-<article class="product-card">
+      <div class="footer-column">
 
-<div class="product-image">
+        <h3>HELP</h3>
 
-<img
-src="IMG_0077.jpeg"
-alt="Venes Jeans Trouser">
+        <a href="#">Delivery</a>
+        <a href="#">Returns &amp; Exchanges</a>
+        <a href="#">FAQ</a>
+        <a href="#">Track Order</a>
 
-</div>
+      </div>
 
-<div class="product-details">
+    </div>
 
-<h3>
-Venes Jeans Trouser
-</h3>
 
-<p class="price">
-GH₵ 200
-</p>
+    <div class="footer-bottom">
 
-<div class="product-bottom">
+      <p>
+        © 2026 VENES COLLECTION. ALL RIGHTS RESERVED.
+      </p>
 
-<div class="rating">
-★★★★★ <span>(96)</span>
-</div>
+      <div>
+        <a href="#">PRIVACY POLICY</a>
+        <a href="#">TERMS &amp; CONDITIONS</a>
+      </div>
 
-<button
-class="bag-button"
-aria-label="Add to bag">
-♧
-</button>
+    </div>
 
-</div>
+  </footer>
 
-</div>
 
-</article>
+  <!-- LOAD SUPABASE FIRST -->
+  <script
+    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+    defer>
+  </script>
 
-
-<!-- PRODUCT 3 -->
-
-<article class="product-card">
-
-<div class="product-image">
-
-<img
-src="images/products/puffer-jacket.jpg"
-alt="Venes Puffer Jacket">
-
-</div>
-
-<div class="product-details">
-
-<h3>
-Puffer Jacket
-</h3>
-
-<p class="price">
-GH₵ 899
-</p>
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★ <span>(82)</span>
-</div>
-
-<button
-class="bag-button"
-aria-label="Add to bag">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-<!-- PRODUCT 4 -->
-
-<article class="product-card">
-
-<div class="product-image">
-
-<img
-src="images/products/corduroy-jacket.jpg"
-alt="Venes Corduroy Jacket">
-
-</div>
-
-<div class="product-details">
-
-<h3>
-Corduroy Jacket
-</h3>
-
-<p class="price">
-GH₵ 799
-</p>
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★ <span>(74)</span>
-</div>
-
-<button
-class="bag-button"
-aria-label="Add to bag">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-<!-- PRODUCT 5 -->
-
-<article class="product-card">
-
-<div class="product-image">
-
-<img
-src="images/products/flannel-shirt.jpg"
-alt="Venes Flannel Shirt">
-
-</div>
-
-<div class="product-details">
-
-<h3>
-Flannel Shirt
-</h3>
-
-<p class="price">
-GH₵ 580
-</p>
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★ <span>(128)</span>
-</div>
-
-<button
-class="bag-button"
-aria-label="Add to bag">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-<!-- PRODUCT 6 -->
-
-<article class="product-card">
-
-<div class="product-image">
-
-<img
-src="images/products/cargo-pants.jpg"
-alt="Venes Cargo Pants">
-
-</div>
-
-<div class="product-details">
-
-<h3>
-Cargo Pants
-</h3>
-
-<p class="price">
-GH₵ 620
-</p>
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★ <span>(89)</span>
-</div>
-
-<button
-class="bag-button"
-aria-label="Add to bag">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-<!-- PRODUCT 7 -->
-
-<article class="product-card">
-
-<div class="product-image">
-
-<img
-src="images/products/wide-leg-pants.jpg"
-alt="Venes Wide Leg Pants">
-
-</div>
-
-<div class="product-details">
-
-<h3>
-Wide Leg Pants
-</h3>
-
-<p class="price">
-GH₵ 590
-</p>
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★ <span>(103)</span>
-</div>
-
-<button
-class="bag-button"
-aria-label="Add to bag">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-<!-- PRODUCT 8 -->
-
-<article class="product-card">
-
-<div class="product-image">
-
-<img
-src="images/products/varsity-jacket.jpg"
-alt="Venes Varsity Jacket">
-
-</div>
-
-<div class="product-details">
-
-<h3>
-Varsity Jacket
-</h3>
-
-<p class="price">
-GH₵ 850
-</p>
-
-<div class="product-bottom">
-
-<div class="rating">
-★★★★★ <span>(128)</span>
-</div>
-
-<button
-class="bag-button"
-aria-label="Add to bag">
-♧
-</button>
-
-</div>
-
-</div>
-
-</article>
-
-
-</section>
-
-</section>
-
-
-<!-- =========================================================
-COLLECTION BANNER
-========================================================= -->
-
-<section
-class="campaign"
-id="collection">
-
-<div class="campaign-content">
-
-<p>
-VENES COLLECTION
-</p>
-
-<h2>
-MAKE YOUR<br>
-STATEMENT
-</h2>
-
-<span>
-NEW SEASON COLLECTION
-</span>
-
-<a
-href="collection.html"
-class="campaign-button">
-SHOP COLLECTION
-</a>
-
-</div>
-
-</section>
-
-
-<!-- =========================================================
-ABOUT
-========================================================= -->
-
-<section class="about" id="about">
-
-<div class="about-content">
-
-<p class="small-title">
-ABOUT VENES
-</p>
-
-<h2>
-STYLE THAT<br>
-STANDS OUT.
-</h2>
-
-<p>
-<strong>Quality you can feel. Style you can afford.</strong>
-</p>
-
-<p>
-Venes Collection brings together thoughtfully selected fashion pieces made for modern living. From everyday essentials to standout pieces, we make quality fashion accessible without compromising on style.
-</p>
-
-<a
-href="about.html"
-class="about-button">
-DISCOVER VENES
-</a>
-
-</div>
-
-</section>
-
-
-
-</main>
-
-
-<!-- =========================================================
-FOOTER
-========================================================= -->
-
-<footer id="contact">
-
-
-<div class="footer-content">
-
-
-<!-- =========================================================
-BRAND
-========================================================= -->
-
-<div class="footer-brand">
-
-<h2>
-VENES
-</h2>
-
-<p>
-Contemporary fashion from Accra, Ghana.
-Designed for confidence. Made for your lifestyle.
-</p>
-
-
-<!-- SOCIAL MEDIA -->
-
-<div class="socials">
-
-<a
-href="https://www.tiktok.com/@veronica.doeveve"
-target="_blank"
-rel="noopener noreferrer"
-aria-label="TikTok">
-TIKTOK
-</a>
-
-<a
-href="https://wa.me/233559584979"
-target="_blank"
-rel="noopener noreferrer"
-aria-label="WhatsApp">
-WHATSAPP
-</a>
-
-</div>
-
-
-
-</div>
-
-
-<!-- =========================================================
-SHOP
-========================================================= -->
-
-<div class="footer-column">
-
-<h3>
-SHOP
-</h3>
-
-<a href="shop.html">
-New Arrivals
-</a>
-
-<a href="shop.html">
-Best Sellers
-</a>
-
-<a href="shop.html">
-Dresses
-</a>
-
-<a href="shop.html">
-Heels
-</a>
-
-<a href="shop.html">
-Pants
-</a>
-
-<a href="shop.html">
-Accessories
-</a>
-
-</div>
-
-
-<!-- =========================================================
-COMPANY
-========================================================= -->
-
-<div class="footer-column">
-
-<h3>
-COMPANY
-</h3>
-
-<a href="about.html">
-About Us
-</a>
-
-<a href="collection.html">
-Our Story
-</a>
-
-<a href="#">
-Careers
-</a>
-
-<a href="contact.html">
-Contact Us
-</a>
-
-</div>
-
-
-<!-- =========================================================
-HELP
-========================================================= -->
-
-<div class="footer-column">
-
-<h3>
-HELP
-</h3>
-
-<a href="#">
-Delivery
-</a>
-
-<a href="#">
-Returns & Exchanges
-</a>
-
-<a href="#">
-FAQ
-</a>
-
-<a href="#">
-Track Order
-</a>
-
-</div>
-
-
-</div>
-
-
-<!-- =========================================================
-FOOTER BOTTOM
-========================================================= -->
-
-<div class="footer-bottom">
-
-<p>
-© 2026 VENES COLLECTION. ALL RIGHTS RESERVED.
-</p>
-
-<div>
-
-<a href="#">
-PRIVACY POLICY
-</a>
-
-<a href="#">
-TERMS & CONDITIONS
-</a>
-
-</div>
-
-</div>
-
-
-</footer>
-
-
-<!-- =========================================================
-SCRIPT
-========================================================= -->
-
-<script src="script.js"></script>
+  <!-- LOAD THE VENES SHOP SYSTEM AFTER SUPABASE -->
+  <script src="script.js" defer></script>
 
 </body>
-
 </html>
