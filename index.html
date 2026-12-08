@@ -8,7 +8,7 @@
   <title>VENES COLLECTION | Official Store</title>
 
   <meta name="description"
-    content="Venes Collection — contemporary fashion for everyday confidence.">
+    content="Venes Collection — fashion and lifestyle for men and women in Accra, Ghana. Everything Style, All in One Place.">
 
   <meta name="theme-color" content="#f3f1ef">
 
@@ -41,12 +41,6 @@
 
     <div class="header-icons">
 
-      <a href="https://www.tiktok.com/@veronica.doeveve"
-        target="_blank" rel="noopener noreferrer"
-        aria-label="TikTok" class="social-icon">
-        <i class="fa-brands fa-tiktok"></i>
-      </a>
-
       <a href="https://wa.me/233559584979"
         target="_blank" rel="noopener noreferrer"
         aria-label="WhatsApp" class="social-icon">
@@ -74,10 +68,11 @@
 
       <p class="eyebrow">VENES COLLECTION</p>
 
-      <h1>SHOP THE COLLECTION</h1>
+      <h1>EVERYTHING STYLE,<br>ALL IN ONE PLACE.</h1>
 
       <p>
-        Discover contemporary fashion made for your everyday style.
+        Fashion and lifestyle essentials for men and women.
+        Discover your style. Express your confidence.
       </p>
 
       <a href="#shop" class="shop-button">
@@ -87,7 +82,7 @@
     </section>
 
 
-    <!-- CATEGORIES -->
+    <!-- CATEGORIES AND PRODUCTS -->
     <section id="shop">
 
       <div class="categories">
@@ -95,7 +90,7 @@
           data-category="all">ALL</button>
       </div>
 
-      <!-- Products are loaded automatically from Supabase -->
+      <!-- Products load automatically from Supabase -->
       <div class="products">
         <p>Loading our collection...</p>
       </div>
@@ -115,7 +110,7 @@
           STATEMENT
         </h2>
 
-        <span>NEW SEASON COLLECTION</span>
+        <span>STYLE FOR EVERY LIFESTYLE</span>
 
         <a href="collection.html" class="campaign-button">
           SHOP COLLECTION
@@ -139,14 +134,19 @@
         </h2>
 
         <p>
-          <strong>Quality you can feel. Style you can afford.</strong>
+          <strong>Everything Style, All in One Place.</strong>
         </p>
 
         <p>
-          Venes Collection brings together thoughtfully selected
-          fashion pieces made for modern living. From everyday
-          essentials to standout pieces, we make quality fashion
-          accessible without compromising on style.
+          Venes Collection is a fashion and lifestyle destination
+          in Accra, Ghana, bringing together carefully selected
+          products for both men and women.
+        </p>
+
+        <p>
+          From clothing, dresses, shoes and bags to fragrances,
+          accessories and everyday essentials, discover products
+          that complement your style and lifestyle.
         </p>
 
         <a href="about.html" class="about-button">
@@ -165,21 +165,18 @@
 
     <div class="footer-content">
 
+      <!-- BRAND -->
       <div class="footer-brand">
 
         <h2>VENES</h2>
 
         <p>
-          Contemporary fashion from Accra, Ghana.
-          Designed for confidence. Made for your lifestyle.
+          Fashion and lifestyle essentials for men and women.
+          Based in Accra, Ghana.
+          Everything Style, All in One Place.
         </p>
 
         <div class="socials">
-
-          <a href="https://www.tiktok.com/@veronica.doeveve"
-            target="_blank" rel="noopener noreferrer">
-            TIKTOK
-          </a>
 
           <a href="https://wa.me/233559584979"
             target="_blank" rel="noopener noreferrer">
@@ -191,45 +188,63 @@
       </div>
 
 
+      <!-- SHOP -->
       <div class="footer-column">
 
         <h3>SHOP</h3>
 
-        <a href="shop.html">New Arrivals</a>
-        <a href="shop.html">Best Sellers</a>
-        <a href="shop.html">Dresses</a>
-        <a href="shop.html">Heels</a>
-        <a href="shop.html">Pants</a>
-        <a href="shop.html">Accessories</a>
+        <a href="shop.html">Shop All</a>
+        <a href="shop.html">Men's Fashion</a>
+        <a href="shop.html">Women's Fashion</a>
+        <a href="shop.html">Shoes &amp; Footwear</a>
+        <a href="shop.html">Bags &amp; Accessories</a>
+        <a href="shop.html">Beauty &amp; Lifestyle</a>
 
       </div>
 
 
+      <!-- COMPANY -->
       <div class="footer-column">
 
         <h3>COMPANY</h3>
 
         <a href="about.html">About Us</a>
-        <a href="collection.html">Our Story</a>
+        <a href="collection.html">Our Collection</a>
         <a href="contact.html">Contact Us</a>
 
       </div>
 
 
+      <!-- CUSTOMER SUPPORT -->
       <div class="footer-column">
 
-        <h3>HELP</h3>
+        <h3>HELP &amp; SUPPORT</h3>
 
-        <a href="#">Delivery</a>
-        <a href="#">Returns &amp; Exchanges</a>
-        <a href="#">FAQ</a>
-        <a href="#">Track Order</a>
+        <a href="contact.html">Delivery Information</a>
+        <a href="returns.html">Returns &amp; Exchanges</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="contact.html">Customer Support</a>
 
       </div>
 
     </div>
 
 
+    <!-- DELIVERY NOTICE -->
+    <div class="footer-delivery">
+
+      <p><strong>DELIVERY DAYS: TUESDAY &amp; FRIDAY</strong></p>
+
+      <p>
+        Accra delivery fees depend on location.
+        Outside Accra, GH₵15 station dispatch fee applies.
+        Customers pay onward transport separately.
+      </p>
+
+    </div>
+
+
+    <!-- COPYRIGHT -->
     <div class="footer-bottom">
 
       <p>
@@ -237,8 +252,9 @@
       </p>
 
       <div>
-        <a href="#">PRIVACY POLICY</a>
-        <a href="#">TERMS &amp; CONDITIONS</a>
+        <a href="privacy.html">PRIVACY POLICY</a>
+        <a href="returns.html">RETURNS POLICY</a>
+        <a href="contact.html">CONTACT</a>
       </div>
 
     </div>
@@ -246,13 +262,13 @@
   </footer>
 
 
-  <!-- LOAD SUPABASE FIRST -->
+  <!-- SUPABASE -->
   <script
     src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     defer>
   </script>
 
-  <!-- LOAD THE VENES SHOP SYSTEM AFTER SUPABASE -->
+  <!-- VENES SHOP SYSTEM -->
   <script src="script.js" defer></script>
 
 </body>
