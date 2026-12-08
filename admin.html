@@ -643,12 +643,63 @@ async function editProduct(id){
   const product=currentProducts.find(p=>p.id===id);
   if(!product)return;
 
-  const {data:variants,error}=await db.from("product_variants").select("*").eq("product_id",id);
+  const {data:variants,error}=await db
+    .from("product_variants")
+    .select("*")
+    .eq("product_id",id);
 
   if(error){
     alert("Could not load sizes: "+error.message);
     return;
   }
+
+  editingProductId=id;
+
+  document.getElementById("productName").value=product.name||"";
+  document.getElementById("category").value=product.category||"";
+  document.getElementById("price").value=product.price??"";
+  document.getElementById("comparePrice").value=product.compare_at_price??"";
+  document.getElementById("description").value=product.description||"";
+  document.getElementById("imageUrl").value=product.image_url||"";
+  document.getElementById("isActive").checked=!!product.is_active;
+  document.getElementById("imageFile").value="";
+
+  document.getElementById("colorsContainer").innerHTML="";
+  document.getElementById("sizesContainer").innerHTML="";
+
+  const colors=[...new Set((variants||[]).map(v=>v.color).filter(Boolean))];
+
+  colors.forEach(color=>addColorChoice(color));
+
+  const uniqueSizes=new Map();
+
+  (variants||[]).forEach(v=>{
+    if(!uniqueSizes.has(v.size)){
+      uniqueSizes.set(v.size,v.stock);
+    }
+  });
+
+  uniqueSizes.forEach((stock,size)=>{
+    addSizeRow(size,stock);
+  });
+
+  if(!colors.length)addColorChoice();
+  if(!uniqueSizes.size)addSizeRow();
+
+  if(product.image_url){
+    document.getElementById("previewImage").src=product.image_url;
+    document.getElementById("imagePreview").classList.remove("hidden");
+  }else{
+    document.getElementById("imagePreview").classList.add("hidden");
+  }
+
+  document.getElementById("formTitle").textContent="Edit Product";
+  document.getElementById("saveButton").textContent="Update Product";
+  hideMessage("productMessage");
+
+  document.getElementById("productFormPanel")
+    .scrollIntoView({behavior:"smooth"});
+}
 
   editingProductId=id;
 
