@@ -85,6 +85,32 @@ document.addEventListener("DOMContentLoaded", async function () {
     ) / 100;
   }
 
+  function getColorName(hex) {
+    const colors = {
+      "#000000": "Black",
+      "#111111": "Black",
+      "#ffffff": "White",
+      "#ff0000": "Red",
+      "#0000ff": "Blue",
+      "#008000": "Green",
+      "#ffff00": "Yellow",
+      "#ffc0cb": "Pink",
+      "#808080": "Grey",
+      "#808080": "Gray",
+      "#a52a2a": "Brown",
+      "#800080": "Purple",
+      "#ffa500": "Orange",
+      "#f5f5dc": "Beige",
+      "#d2b48c": "Tan",
+      "#c0c0c0": "Silver",
+      "#ffd700": "Gold",
+      "#800000": "Maroon",
+      "#000080": "Navy"
+    };
+
+    return colors[String(hex || "").toLowerCase()] || "Selected colour";
+  }
+
   /* =========================================
      MOBILE MENU
   ========================================= */
@@ -134,9 +160,9 @@ document.addEventListener("DOMContentLoaded", async function () {
       .select("*");
 
     if (variantError) {
-      console.error("Sizes error:", variantError);
+      console.error("Variants error:", variantError);
       productContainer.innerHTML =
-        "<p>Product sizes are temporarily unavailable.</p>";
+        "<p>Product options are temporarily unavailable.</p>";
       return;
     }
 
@@ -146,6 +172,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         .filter(variant => variant.product_id === product.id)
         .map(variant => ({
           id: variant.id,
+          color: variant.color || null,
           size: variant.size,
           stock: Number(variant.stock || 0)
         }))
@@ -256,7 +283,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
               <div class="rating">
                 ${outOfStock ? "SOLD OUT" : "AVAILABLE"}
-                <span>${product.sizes.length ? "Sizes available" : "One size"}</span>
+                <span>${product.sizes.length ? "Options available" : "One size"}</span>
               </div>
 
               <button class="bag-button"
@@ -289,7 +316,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   /* =========================================
-     PRODUCT PREVIEW AND SIZE SELECTION
+     PRODUCT PREVIEW AND COLOUR SELECTION
   ========================================= */
 
   function openProductPreview(product) {
@@ -297,13 +324,21 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     const sizes = product.sizes || [];
 
-    const sizeOptions = sizes.map(item => `
-      <option value="${escapeHTML(item.id)}"
-        ${item.stock <= 0 ? "disabled" : ""}>
-        ${escapeHTML(item.size)}
-        ${item.stock <= 0 ? "(Out of stock)" : ""}
-      </option>
-    `).join("");
+    // Group variants by colour
+    const colorGroups = new Map();
+
+    sizes.forEach(item => {
+      const key = item.color || "__default";
+
+      if (!colorGroups.has(key)) {
+        colorGroups.set(key, []);
+      }
+
+      colorGroups.get(key).push(item);
+    });
+
+    const colors = [...colorGroups.keys()];
+    let selectedColor = colors[0] || null;
 
     const preview = document.createElement("div");
     preview.className = "product-preview-overlay";
@@ -321,14 +356,22 @@ document.addEventListener("DOMContentLoaded", async function () {
           <p class="product-preview-price">${formatPrice(product.price)}</p>
           <p>${escapeHTML(product.description || "")}</p>
 
-          <p>Buy 3 or more of the same product to receive 10% off. Different sizes count together.</p>
+          <p class="wholesale-note">
+            Buy 3 or more of the same product to receive 10% off.
+            Different colours and sizes count together.
+          </p>
 
-          ${sizes.length ? `
+          ${colors.length ? `
+            <div class="product-color-selector">
+              <label>SELECT COLOUR</label>
+              <div class="product-color-swatches"></div>
+              <p class="selected-color-name"></p>
+            </div>
+
             <div class="product-size-selector">
               <label for="product-size">SELECT SIZE</label>
               <select id="product-size">
                 <option value="">Choose your size</option>
-                ${sizeOptions}
               </select>
             </div>
           ` : "<p>One size</p>"}
@@ -343,6 +386,67 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     requestAnimationFrame(() => preview.classList.add("active"));
 
+    const swatchContainer = preview.querySelector(".product-color-swatches");
+    const selectedColorName = preview.querySelector(".selected-color-name");
+    const sizeSelect = preview.querySelector("#product-size");
+
+    function renderColorOptions() {
+      if (!swatchContainer) return;
+
+      swatchContainer.innerHTML = colors.map(color => {
+        const variants = colorGroups.get(color);
+        const available = variants.some(item => item.stock > 0);
+
+        const hex = color === "__default" ? "#999999" : color;
+
+        return `
+          <button type="button"
+            class="product-color-swatch ${color === selectedColor ? "selected" : ""}"
+            data-color="${escapeHTML(color)}"
+            style="background-color:${escapeHTML(hex)}"
+            title="${escapeHTML(color === "__default" ? "Default colour" : getColorName(color))}"
+            aria-label="${escapeHTML(color === "__default" ? "Default colour" : getColorName(color))}"
+            ${available ? "" : "disabled"}>
+          </button>
+        `;
+      }).join("");
+
+      swatchContainer.querySelectorAll(".product-color-swatch").forEach(button => {
+        button.addEventListener("click", () => {
+          selectedColor = button.dataset.color;
+          renderColorOptions();
+          renderSizeOptions();
+        });
+      });
+    }
+
+    function renderSizeOptions() {
+      if (!sizeSelect || !selectedColor) return;
+
+      const variants = colorGroups.get(selectedColor) || [];
+
+      selectedColorName.textContent =
+        selectedColor === "__default"
+          ? "Default colour"
+          : getColorName(selectedColor);
+
+      sizeSelect.innerHTML = `
+        <option value="">Choose your size</option>
+        ${variants.map(item => `
+          <option value="${escapeHTML(item.id)}"
+            ${item.stock <= 0 ? "disabled" : ""}>
+            ${escapeHTML(item.size)}
+            ${item.stock <= 0 ? "(Out of stock)" : ""}
+          </option>
+        `).join("")}
+      `;
+    }
+
+    if (colors.length) {
+      renderColorOptions();
+      renderSizeOptions();
+    }
+
     preview.querySelector(".product-preview-close").addEventListener("click", () => {
       preview.remove();
     });
@@ -355,10 +459,16 @@ document.addEventListener("DOMContentLoaded", async function () {
       let selectedSize = "";
       let selectedStock = null;
       let selectedVariantId = null;
+      let selectedColorValue = "";
 
       if (sizes.length) {
-        const select = preview.querySelector("#product-size");
-        selectedVariantId = select.value;
+        if (!selectedColor) {
+          preview.querySelector(".preview-message").textContent =
+            "Please select a colour.";
+          return;
+        }
+
+        selectedVariantId = sizeSelect.value;
 
         if (!selectedVariantId) {
           preview.querySelector(".preview-message").textContent =
@@ -372,22 +482,24 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         if (!variant || variant.stock <= 0) {
           preview.querySelector(".preview-message").textContent =
-            "This size is currently out of stock.";
+            "This option is currently out of stock.";
           return;
         }
 
         selectedSize = variant.size;
         selectedStock = variant.stock;
+        selectedColorValue = variant.color || "";
       }
 
       const existing = cart.find(item =>
-        item.id === product.id && item.size === selectedSize
+        item.id === product.id &&
+        String(item.variantId || "") === String(selectedVariantId || "")
       );
 
       if (existing && existing.stock !== null &&
           existing.quantity >= existing.stock) {
         preview.querySelector(".preview-message").textContent =
-          "Sorry, there is no more stock available in this size.";
+          "Sorry, there is no more stock available for this option.";
         return;
       }
 
@@ -395,7 +507,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         product,
         selectedSize,
         selectedStock,
-        selectedVariantId
+        selectedVariantId,
+        selectedColorValue
       );
 
       preview.remove();
@@ -407,15 +520,16 @@ document.addEventListener("DOMContentLoaded", async function () {
      ADD PRODUCT TO CART
   ========================================= */
 
-  function addProductToCart(product, size, stock, variantId) {
+  function addProductToCart(product, size, stock, variantId, color) {
     const existing = cart.find(item =>
-      item.id === product.id && item.size === size
+      item.id === product.id &&
+      String(item.variantId || "") === String(variantId || "")
     );
 
     if (existing) {
       if (existing.stock !== null &&
           existing.quantity >= existing.stock) {
-        alert("Sorry, there is no more stock available in this size.");
+        alert("Sorry, there is no more stock available for this option.");
         return;
       }
 
@@ -429,6 +543,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         image: product.image_url || "",
         category: product.category,
         size: size || "",
+        color: color || "",
         stock: stock === undefined ? null : stock,
         quantity: 1
       });
@@ -468,7 +583,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         <p class="wholesale-note">
           Buy 3 or more of the same product to receive 10% off.
-          Different sizes count together.
+          Different colours and sizes count together.
         </p>
 
         <button type="button" class="checkout-button">CHECKOUT</button>
@@ -499,7 +614,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   }
 
   /* =========================================
-     UPDATE SHOPPING BAG AND HEADER COUNT
+     UPDATE SHOPPING BAG
   ========================================= */
 
   function updateCart() {
@@ -543,7 +658,13 @@ document.addEventListener("DOMContentLoaded", async function () {
           <div class="cart-item-info">
             <h3>${escapeHTML(item.name)}</h3>
 
-            ${item.size ? `<p>Size: ${escapeHTML(item.size)}</p>` : ""}
+            ${item.color
+              ? `<p>Colour: ${escapeHTML(getColorName(item.color))}</p>`
+              : ""}
+
+            ${item.size
+              ? `<p>Size: ${escapeHTML(item.size)}</p>`
+              : ""}
 
             <p>
               ${discounted
@@ -609,7 +730,7 @@ document.addEventListener("DOMContentLoaded", async function () {
         if (!item) return;
 
         if (item.stock !== null && item.quantity >= item.stock) {
-          alert("Sorry, there is no more stock available in this size.");
+          alert("Sorry, there is no more stock available for this option.");
           return;
         }
 
@@ -637,6 +758,7 @@ document.addEventListener("DOMContentLoaded", async function () {
       <div class="checkout-order-item">
         <span>
           ${escapeHTML(item.name)}
+          ${item.color ? " — " + escapeHTML(getColorName(item.color)) : ""}
           ${item.size ? " — Size " + escapeHTML(item.size) : ""}
           × ${item.quantity}
         </span>
@@ -797,10 +919,14 @@ document.addEventListener("DOMContentLoaded", async function () {
             .reduce((sum, other) => sum + other.quantity, 0);
 
           const unitPrice = quantity >= WHOLESALE_MINIMUM
-            ? Math.round(item.basePrice * 0.90 * 100) / 100
+            ? Math.round(item.basePrice * (1 - WHOLESALE_DISCOUNT) * 100) / 100
             : item.basePrice;
 
           message += "- " + item.name;
+
+          if (item.color) {
+            message += " (Colour: " + getColorName(item.color) + ")";
+          }
 
           if (item.size) {
             message += " (Size " + item.size + ")";
@@ -882,7 +1008,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   });
 
   /* =========================================
-     SEARCH — CATEGORY-AWARE
+     SEARCH
   ========================================= */
 
   function openSearch() {
