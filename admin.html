@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Venes Collection | Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f5f5;color:#222;font-family:Arial,sans-serif}
@@ -45,8 +45,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .product-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
 .product-pagination p{font-size:13px;color:#666;margin:0}
 .product-pagination button{margin:0}
-.size-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.size-row{display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:8px;align-items:end;margin-bottom:10px}
 .size-row label{margin-top:4px}
+.colorValue{height:44px;padding:4px;cursor:pointer}
+.color-preview{display:inline-block;width:18px;height:18px;border-radius:50%;border:1px solid #aaa;vertical-align:middle;margin-right:6px}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-align:top}
@@ -77,7 +79,6 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 }
 </style>
 </head>
-
 <body>
 <header>
 <h1>VENES COLLECTION</h1>
@@ -97,7 +98,6 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 </section>
 
 <section id="dashboard" class="hidden">
-
 <div class="panel">
 <div class="actions" style="justify-content:space-between;align-items:center">
 <h2 style="margin:0">Dashboard</h2>
@@ -122,9 +122,7 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 <div class="sales-stat"><span>Partially Paid Orders</span><strong id="salesPartialCount">0</strong></div>
 <div class="sales-stat"><span>Delivered Orders</span><strong id="salesDeliveredCount">0</strong></div>
 </div>
-<p class="sales-note">
-Cancelled orders are excluded from sales totals. Amount Received is calculated from recorded customer payments. Outstanding Balance is the remaining amount on non-cancelled orders.
-</p>
+<p class="sales-note">Cancelled orders are excluded from sales totals. Amount Received is calculated from recorded customer payments. Outstanding Balance is the remaining amount on non-cancelled orders.</p>
 </div>
 
 <div class="panel" id="productFormPanel">
@@ -167,11 +165,11 @@ Product is active and visible
 </label>
 
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px">
-<h3 style="font-size:16px">Sizes and Stock</h3>
-<button type="button" class="secondary" onclick="addSizeRow()">+ Add Size</button>
+<h3 style="font-size:16px">Colours, Sizes and Stock</h3>
+<button type="button" class="secondary" onclick="addSizeRow()">+ Add Colour / Size</button>
 </div>
 
-<p class="muted small">Add available sizes and stock. Use One Size for products without clothing sizes.</p>
+<p class="muted small">Choose a colour using the colour picker, then enter its size and stock. Add a separate row for every colour-and-size combination. Use One Size for products without clothing sizes.</p>
 <div id="sizesContainer"></div>
 
 <div id="productMessage" class="message hidden"></div>
@@ -183,26 +181,17 @@ Product is active and visible
 <div class="panel">
 <h2>Products</h2>
 <p class="muted small">Search, filter and manage your store products.</p>
-
 <div class="product-tools">
 <input id="productSearch" type="search" placeholder="Search product name..." oninput="filterProducts()">
 <select id="productCategoryFilter" onchange="filterProducts()">
 <option value="">All Categories</option>
-<option>Shirts</option>
-<option>T-Shirts</option>
-<option>Jeans</option>
-<option>Trousers</option>
-<option>Hoodies</option>
-<option>Shoes</option>
-<option>Bags</option>
-<option>Accessories</option>
-<option>Other</option>
+<option>Shirts</option><option>T-Shirts</option><option>Jeans</option>
+<option>Trousers</option><option>Hoodies</option><option>Shoes</option>
+<option>Bags</option><option>Accessories</option><option>Other</option>
 </select>
 </div>
-
 <div id="productsMessage" class="message hidden"></div>
 <div id="productsList"><p class="muted">Loading products...</p></div>
-
 <div id="productPagination" class="product-pagination hidden">
 <button id="previousProductPage" class="secondary" onclick="changeProductPage(-1)">Previous</button>
 <p id="productPageInfo">Page 1</p>
@@ -216,7 +205,6 @@ Product is active and visible
 <div id="ordersMessage" class="message hidden"></div>
 <div id="ordersList"><p class="muted">Loading orders...</p></div>
 </div>
-
 </section>
 </main>
 
@@ -329,12 +317,27 @@ async function loadDashboard(){
   await Promise.all([loadProducts(),loadOrders()]);
 }
 
-function addSizeRow(size="",stock=""){
+/* COLOUR, SIZE AND STOCK MANAGEMENT */
+
+function addSizeRow(size="",stock="",color="#111111"){
   const row=document.createElement("div");
   row.className="size-row";
   row.innerHTML=`
-    <div><label>Size</label><input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M"></div>
-    <div><label>Stock quantity</label><input class="stockValue" type="number" min="0" step="1" value="${escapeHTML(stock)}" placeholder="0"></div>
+    <div>
+      <label>Colour</label>
+      <input class="colorValue" type="color"
+        value="${/^#[0-9a-f]{6}$/i.test(color||"")?color:"#111111"}"
+        aria-label="Choose product colour">
+    </div>
+    <div>
+      <label>Size</label>
+      <input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M or One Size">
+    </div>
+    <div>
+      <label>Stock quantity</label>
+      <input class="stockValue" type="number" min="0" step="1"
+        value="${escapeHTML(stock)}" placeholder="0">
+    </div>
     <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>`;
   document.getElementById("sizesContainer").appendChild(row);
 }
@@ -343,20 +346,25 @@ function getSizes(){
   const sizes=[];
 
   for(const row of document.querySelectorAll(".size-row")){
+    const color=row.querySelector(".colorValue").value.toUpperCase();
     const size=row.querySelector(".sizeValue").value.trim();
     const raw=row.querySelector(".stockValue").value.trim();
 
-    if(!size&&!raw)continue;
-    if(!size||raw==="")throw new Error("Complete both size and stock quantity.");
+    if(!size&&raw==="")continue;
+    if(!size||raw==="")throw new Error("Complete the colour, size and stock for every row.");
 
     const stock=Number(raw);
-    if(!Number.isInteger(stock)||stock<0)throw new Error("Stock must be a whole number of zero or more.");
+    if(!Number.isInteger(stock)||stock<0){
+      throw new Error("Stock must be a whole number of zero or more.");
+    }
 
-    sizes.push({size,stock});
+    sizes.push({color,size,stock});
   }
 
-  const names=sizes.map(x=>x.size.toLowerCase());
-  if(new Set(names).size!==names.length)throw new Error("Each size should only appear once.");
+  const combinations=sizes.map(x=>x.color+"|"+x.size.toLowerCase());
+  if(new Set(combinations).size!==combinations.length){
+    throw new Error("The same colour and size combination can only be added once.");
+  }
 
   return sizes;
 }
@@ -434,7 +442,12 @@ async function saveProduct(event){
 
     if(sizes.length){
       const {error}=await db.from("product_variants").insert(
-        sizes.map(item=>({product_id:productId,size:item.size,stock:item.stock}))
+        sizes.map(item=>({
+          product_id:productId,
+          color:item.color,
+          size:item.size,
+          stock:item.stock
+        }))
       );
       if(error)throw new Error("Product saved, but stock update failed: "+error.message);
     }
@@ -451,7 +464,8 @@ async function saveProduct(event){
     button.textContent=editingProductId?"Update Product":"Save Product";
   }
 }
-  /* PRODUCT SEARCH, FILTER AND PAGINATION */
+
+/* PRODUCT SEARCH, FILTER AND PAGINATION */
 
 function filterProducts(){
   productPage=1;
@@ -491,7 +505,12 @@ function renderProducts(){
     const rows=product._variants||[];
     const stock=rows.reduce((sum,v)=>sum+Number(v.stock||0),0);
     const sizes=rows.length
-      ?rows.map(v=>escapeHTML(v.size)+" ("+Number(v.stock)+")").join(", ")
+      ?rows.map(v=>`
+        <span class="color-preview"
+          style="background:${/^#[0-9A-F]{6}$/i.test(v.color||"")?v.color:"#777777"}"
+          title="${escapeHTML(v.color||"Default colour")}"></span>
+        ${escapeHTML(v.size)} (${Number(v.stock)}`)
+        .join(" · ")
       :"No sizes added";
 
     const image=product.image_url
@@ -584,8 +603,11 @@ async function editProduct(id){
   document.getElementById("imageFile").value="";
   document.getElementById("sizesContainer").innerHTML="";
 
-  if(variants?.length)variants.forEach(v=>addSizeRow(v.size,v.stock));
-  else addSizeRow();
+  if(variants?.length){
+    variants.forEach(v=>addSizeRow(v.size,v.stock,v.color||"#111111"));
+  }else{
+    addSizeRow();
+  }
 
   if(product.image_url){
     document.getElementById("previewImage").src=product.image_url;
@@ -814,7 +836,8 @@ async function openOrderDetails(orderId){
     <button id="deleteOrderButton" class="danger" onclick="deleteOrder()">Delete Order Permanently</button>
   `;
 }
-  /* RECORD PAYMENT */
+
+/* RECORD PAYMENT */
 
 async function recordPayment(){
   if(!activeOrderId)return;
@@ -989,7 +1012,6 @@ db.auth.onAuthStateChange((event)=>{
 
 resetForm();
 openDashboard();
-
 </script>
 </body>
 </html>
