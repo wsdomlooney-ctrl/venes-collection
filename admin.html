@@ -63,7 +63,27 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 .product{align-items:flex-start}
 .size-row{grid-template-columns:1fr 1fr}
 .size-row button{grid-column:1/-1}
-.detail-grid{grid-template-columns:1fr}
+<div class="admin-layout hidden" id="adminLayout">
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <strong>VENES</strong>
+    <span>COLLECTION ADMIN</span>
+  </div>
+
+  <button class="nav-btn active" onclick="showPage('dashboardPage',this)">Dashboard</button>
+  <button class="nav-btn" onclick="showPage('productsPage',this)">Products</button>
+  <button class="nav-btn" onclick="showPage('ordersPage',this)">Orders</button>
+  <button class="nav-btn" onclick="showPage('customersPage',this)">Customers</button>
+  <button class="nav-btn" onclick="showPage('paymentsPage',this)">Payments</button>
+  <button class="nav-btn" onclick="showPage('deliveriesPage',this)">Deliveries</button>
+  <button class="nav-btn" onclick="showPage('settingsPage',this)">Settings</button>
+
+  <button class="logout-btn" onclick="logout()">Logout</button>
+</aside>
+
+<div class="admin-content">
+<main>
 }
 </style>
 </head>
