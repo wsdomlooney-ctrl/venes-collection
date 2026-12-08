@@ -3,6 +3,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+   <link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#111111">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Venes Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./Venes-logo.png.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Venes Collection | Admin</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1044,6 +1050,15 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 resetForm();
 openDashboard();
+</script>
+   <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.error("Service worker registration failed:", error);
+    });
+  });
+}
 </script>
 </body>
 </html>
