@@ -689,9 +689,9 @@ footer {
 }
 
 @media (max-width: 650px) {
-  .footer {
-    padding: 60px 6% 25px;
-  }
+footer {
+  padding: 60px 6% 25px;
+}
 
   .footer-content {
     grid-template-columns: 1fr 1fr;
