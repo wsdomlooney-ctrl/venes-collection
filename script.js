@@ -1,9 +1,9 @@
 
 document.addEventListener("DOMContentLoaded", async function () {
 
-  /* =====================================================
-     VENES COLLECTION — COMPLETE SHOP & ORDER SYSTEM
-  ===================================================== */
+  /* =========================================
+     VENES COLLECTION — SHOP SYSTEM
+  ========================================= */
 
   const SUPABASE_URL = "https://jnkixefvsojmhflrmwkk.supabase.co";
   const SUPABASE_KEY = "sb_publishable_WLeWAXZHOEaN0WQYCqWMdA_jxAucUi_";
@@ -20,97 +20,15 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   let products = [];
   let cart = [];
+  let selectedCategory = "all";
+  let searchTerm = "";
 
   const productContainer = document.querySelector(".products");
   const categoryContainer = document.querySelector(".categories");
 
-  /* =====================================================
-     CHECKOUT BUTTON — INDEPENDENT EMERGENCY STYLING
-  ===================================================== */
-
-  const checkoutStyles = document.createElement("style");
-
-  checkoutStyles.textContent = `
-    .cart-panel {
-      height: 100vh !important;
-      height: 100dvh !important;
-      display: flex !important;
-      flex-direction: column !important;
-      overflow: hidden !important;
-    }
-
-    .cart-panel .cart-header {
-      flex: 0 0 auto !important;
-    }
-
-    .cart-panel .cart-items {
-      flex: 1 1 auto !important;
-      min-height: 0 !important;
-      overflow-y: auto !important;
-      padding-bottom: 20px !important;
-    }
-
-    .cart-panel .cart-footer {
-      display: block !important;
-      position: relative !important;
-      flex: 0 0 auto !important;
-      width: 100% !important;
-      padding: 18px 22px calc(22px + env(safe-area-inset-bottom)) !important;
-      background: #ffffff !important;
-      border-top: 1px solid #dddddd !important;
-      visibility: visible !important;
-      opacity: 1 !important;
-      z-index: 99999 !important;
-    }
-
-    .cart-panel .checkout-button {
-      display: block !important;
-      position: relative !important;
-      width: 100% !important;
-      min-height: 56px !important;
-      padding: 17px !important;
-      margin-top: 12px !important;
-      background: #111111 !important;
-      color: #ffffff !important;
-      border: none !important;
-      font-size: 13px !important;
-      font-weight: 700 !important;
-      letter-spacing: 1.5px !important;
-      opacity: 1 !important;
-      visibility: visible !important;
-      z-index: 100000 !important;
-      cursor: pointer !important;
-    }
-
-    .cart-panel .checkout-button:disabled {
-      opacity: 0.5 !important;
-    }
-
-    .cart-panel .wholesale-note,
-    .cart-panel .wholesale-savings {
-      font-size: 11px !important;
-      line-height: 1.5 !important;
-      margin-top: 8px !important;
-    }
-
-    .cart-panel .cart-total {
-      margin-bottom: 8px !important;
-    }
-
-    .cart-overlay.show {
-      z-index: 99998 !important;
-    }
-
-    .cart-panel {
-      z-index: 99999 !important;
-    }
-  `;
-
-  document.head.appendChild(checkoutStyles);
-
-  /* =====================================================
+  /* =========================================
      HELPERS
-  ===================================================== */
+  ========================================= */
 
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -144,7 +62,7 @@ document.addEventListener("DOMContentLoaded", async function () {
 
   function getUnitPrice(item) {
     return qualifiesForWholesale(item.id)
-      ? Math.round(item.basePrice * 0.90 * 100) / 100
+      ? Math.round(item.basePrice * (1 - WHOLESALE_DISCOUNT) * 100) / 100
       : item.basePrice;
   }
 
@@ -167,34 +85,36 @@ document.addEventListener("DOMContentLoaded", async function () {
     ) / 100;
   }
 
-  /* =====================================================
+  /* =========================================
      MOBILE MENU
-  ===================================================== */
+  ========================================= */
 
   const menuToggle = document.querySelector(".menu-toggle");
   const navigation = document.querySelector(".navigation");
 
   if (menuToggle && navigation) {
     menuToggle.addEventListener("click", () => {
-      navigation.classList.toggle("mobile-open");
+      const isOpen = navigation.classList.toggle("mobile-open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
     navigation.querySelectorAll("a").forEach(link => {
       link.addEventListener("click", () => {
         navigation.classList.remove("mobile-open");
+        menuToggle.setAttribute("aria-expanded", "false");
       });
     });
   }
 
-  /* =====================================================
-     LOAD PRODUCTS AND SIZES FROM SUPABASE
-  ===================================================== */
+  /* =========================================
+     LOAD PRODUCTS FROM SUPABASE
+  ========================================= */
 
   async function loadProducts() {
     if (!productContainer) return;
 
     productContainer.innerHTML =
-      '<p>Loading our collection...</p>';
+      "<p>Loading our collection...</p>";
 
     const { data: productData, error } = await db
       .from("products")
@@ -235,9 +155,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     renderProducts();
   }
 
-  /* =====================================================
+  /* =========================================
      CATEGORIES
-  ===================================================== */
+  ========================================= */
 
   function renderCategories() {
     if (!categoryContainer) return;
@@ -259,21 +179,22 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     categoryContainer.querySelectorAll(".category").forEach(button => {
       button.addEventListener("click", () => {
+        selectedCategory = button.dataset.category;
+
         categoryContainer.querySelectorAll(".category").forEach(item => {
-          item.classList.remove("active");
+          item.classList.toggle("active", item === button);
         });
 
-        button.classList.add("active");
-        renderProducts(button.dataset.category);
+        renderProducts();
       });
     });
   }
 
-  /* =====================================================
-     PRODUCT DISPLAY
-  ===================================================== */
+  /* =========================================
+     PRODUCT DISPLAY AND SEARCH
+  ========================================= */
 
-  function renderProducts(selectedCategory = "all", searchTerm = "") {
+  function renderProducts() {
     if (!productContainer) return;
 
     const filtered = products.filter(product => {
@@ -281,20 +202,22 @@ document.addEventListener("DOMContentLoaded", async function () {
         selectedCategory === "all" ||
         categoryKey(product.category) === selectedCategory;
 
+      const searchableText = (
+        product.name + " " +
+        product.category + " " +
+        (product.description || "")
+      ).toLowerCase();
+
       const searchMatches =
         !searchTerm ||
-        (
-          product.name + " " +
-          product.category + " " +
-          (product.description || "")
-        ).toLowerCase().includes(searchTerm.toLowerCase());
+        searchableText.includes(searchTerm.toLowerCase());
 
       return categoryMatches && searchMatches;
     });
 
     if (!filtered.length) {
       productContainer.innerHTML =
-        "<p>No products found in this collection yet.</p>";
+        "<p class='no-products-message'>No products found. Try another search.</p>";
       return;
     }
 
@@ -365,9 +288,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
-  /* =====================================================
+  /* =========================================
      PRODUCT PREVIEW AND SIZE SELECTION
-  ===================================================== */
+  ========================================= */
 
   function openProductPreview(product) {
     document.querySelector(".product-preview-overlay")?.remove();
@@ -387,7 +310,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     preview.innerHTML = `
       <div class="product-preview">
-
         <button class="product-preview-close">×</button>
 
         <img class="product-preview-image"
@@ -395,18 +317,11 @@ document.addEventListener("DOMContentLoaded", async function () {
           alt="${escapeHTML(product.name)}">
 
         <div class="product-preview-details">
-
-          <h2 class="product-preview-name">
-            ${escapeHTML(product.name)}
-          </h2>
-
-          <p class="product-preview-price">
-            ${formatPrice(product.price)}
-          </p>
-
+          <h2 class="product-preview-name">${escapeHTML(product.name)}</h2>
+          <p class="product-preview-price">${formatPrice(product.price)}</p>
           <p>${escapeHTML(product.description || "")}</p>
 
-          <p>Buy 3 or more of the same product to receive 10% off.</p>
+          <p>Buy 3 or more of the same product to receive 10% off. Different sizes count together.</p>
 
           ${sizes.length ? `
             <div class="product-size-selector">
@@ -419,9 +334,7 @@ document.addEventListener("DOMContentLoaded", async function () {
           ` : "<p>One size</p>"}
 
           <button class="preview-bag-button">ADD TO BAG</button>
-
           <p class="preview-message"></p>
-
         </div>
       </div>
     `;
@@ -439,7 +352,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     preview.querySelector(".preview-bag-button").addEventListener("click", () => {
-
       let selectedSize = "";
       let selectedStock = null;
       let selectedVariantId = null;
@@ -454,8 +366,8 @@ document.addEventListener("DOMContentLoaded", async function () {
           return;
         }
 
-        const variant = sizes.find(
-          item => item.id === selectedVariantId
+        const variant = sizes.find(item =>
+          String(item.id) === String(selectedVariantId)
         );
 
         if (!variant || variant.stock <= 0) {
@@ -466,6 +378,17 @@ document.addEventListener("DOMContentLoaded", async function () {
 
         selectedSize = variant.size;
         selectedStock = variant.stock;
+      }
+
+      const existing = cart.find(item =>
+        item.id === product.id && item.size === selectedSize
+      );
+
+      if (existing && existing.stock !== null &&
+          existing.quantity >= existing.stock) {
+        preview.querySelector(".preview-message").textContent =
+          "Sorry, there is no more stock available in this size.";
+        return;
       }
 
       addProductToCart(
@@ -480,9 +403,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
-  /* =====================================================
+  /* =========================================
      ADD PRODUCT TO CART
-  ===================================================== */
+  ========================================= */
 
   function addProductToCart(product, size, stock, variantId) {
     const existing = cart.find(item =>
@@ -497,7 +420,6 @@ document.addEventListener("DOMContentLoaded", async function () {
       }
 
       existing.quantity++;
-
     } else {
       cart.push({
         id: product.id,
@@ -515,9 +437,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     updateCart();
   }
 
-  /* =====================================================
+  /* =========================================
      CREATE SHOPPING BAG
-  ===================================================== */
+  ========================================= */
 
   function createCart() {
     if (document.querySelector(".cart-panel")) return;
@@ -537,7 +459,6 @@ document.addEventListener("DOMContentLoaded", async function () {
       <div class="cart-items"></div>
 
       <div class="cart-footer">
-
         <div class="cart-total">
           <span>TOTAL</span>
           <strong class="cart-total-value">GH₵ 0</strong>
@@ -550,10 +471,7 @@ document.addEventListener("DOMContentLoaded", async function () {
           Different sizes count together.
         </p>
 
-        <button type="button" class="checkout-button">
-          CHECKOUT
-        </button>
-
+        <button type="button" class="checkout-button">CHECKOUT</button>
       </div>
     `;
 
@@ -562,7 +480,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     panel.querySelector(".cart-close").addEventListener("click", closeCart);
     overlay.addEventListener("click", closeCart);
-
     panel.querySelector(".checkout-button").addEventListener("click", openCheckout);
 
     updateCart();
@@ -572,8 +489,8 @@ document.addEventListener("DOMContentLoaded", async function () {
     createCart();
     updateCart();
 
-    document.querySelector(".cart-panel").classList.add("open");
-    document.querySelector(".cart-overlay").classList.add("show");
+    document.querySelector(".cart-panel")?.classList.add("open");
+    document.querySelector(".cart-overlay")?.classList.add("show");
   }
 
   function closeCart() {
@@ -581,11 +498,21 @@ document.addEventListener("DOMContentLoaded", async function () {
     document.querySelector(".cart-overlay")?.classList.remove("show");
   }
 
-  /* =====================================================
-     UPDATE SHOPPING BAG
-  ===================================================== */
+  /* =========================================
+     UPDATE SHOPPING BAG AND HEADER COUNT
+  ========================================= */
 
   function updateCart() {
+    const bagCount = document.querySelector("#header-bag-count");
+
+    if (bagCount) {
+      const count = cart.reduce((sum, item) =>
+        sum + item.quantity, 0);
+
+      bagCount.textContent = count;
+      bagCount.hidden = count === 0;
+    }
+
     createCart();
 
     const panel = document.querySelector(".cart-panel");
@@ -610,12 +537,10 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       return `
         <div class="cart-item">
-
           <img src="${escapeHTML(item.image)}"
             alt="${escapeHTML(item.name)}">
 
           <div class="cart-item-info">
-
             <h3>${escapeHTML(item.name)}</h3>
 
             ${item.size ? `<p>Size: ${escapeHTML(item.size)}</p>` : ""}
@@ -630,10 +555,7 @@ document.addEventListener("DOMContentLoaded", async function () {
               ? '<p class="wholesale-badge">WHOLESALE: 10% OFF</p>'
               : ""}
 
-            <p>
-              Subtotal:
-              <strong>${formatPrice(getLineTotal(item))}</strong>
-            </p>
+            <p>Subtotal: <strong>${formatPrice(getLineTotal(item))}</strong></p>
 
             <div class="cart-quantity">
               <button class="quantity-minus" data-index="${index}">−</button>
@@ -641,10 +563,7 @@ document.addEventListener("DOMContentLoaded", async function () {
               <button class="quantity-plus" data-index="${index}">+</button>
             </div>
 
-            <button class="remove-item" data-index="${index}">
-              Remove
-            </button>
-
+            <button class="remove-item" data-index="${index}">Remove</button>
           </div>
         </div>
       `;
@@ -700,9 +619,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
-  /* =====================================================
+  /* =========================================
      CHECKOUT
-  ===================================================== */
+  ========================================= */
 
   function openCheckout() {
     if (!cart.length) {
@@ -730,7 +649,6 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     checkout.innerHTML = `
       <div class="checkout-box">
-
         <button class="checkout-close">×</button>
 
         <h2>CHECKOUT</h2>
@@ -739,7 +657,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         </p>
 
         <div class="checkout-order-summary">
-
           <h3>ORDER SUMMARY</h3>
 
           ${summary}
@@ -752,11 +669,9 @@ document.addEventListener("DOMContentLoaded", async function () {
             <span>TOTAL</span>
             <strong>${formatPrice(getCartTotal())}</strong>
           </div>
-
         </div>
 
         <div class="checkout-form">
-
           <label>FULL NAME</label>
           <input id="checkout-name"
             placeholder="Your full name"
@@ -790,7 +705,6 @@ document.addEventListener("DOMContentLoaded", async function () {
           <button class="place-order-button">
             PLACE ORDER ON WHATSAPP
           </button>
-
         </div>
       </div>
     `;
@@ -806,7 +720,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     checkout.querySelector(".place-order-button").addEventListener("click", async function () {
-
       const name = checkout.querySelector("#checkout-name").value.trim();
       const phone = checkout.querySelector("#checkout-phone").value.trim();
       const location = checkout.querySelector("#checkout-location").value.trim();
@@ -845,7 +758,6 @@ document.addEventListener("DOMContentLoaded", async function () {
       const whatsappWindow = window.open("about:blank", "_blank");
 
       try {
-
         const { data, error } = await db.rpc("place_venes_order", {
           p_customer_name: name,
           p_phone: phone,
@@ -929,7 +841,6 @@ document.addEventListener("DOMContentLoaded", async function () {
         closeCart();
 
       } catch (error) {
-
         console.error("Order saving error:", error);
 
         if (whatsappWindow && !whatsappWindow.closed) {
@@ -944,16 +855,15 @@ document.addEventListener("DOMContentLoaded", async function () {
         orderButton.textContent = "TRY AGAIN";
 
         alert(
-          "Your order was not confirmed. Please do not make payment yet. " +
-          "Please try again."
+          "Your order was not confirmed. Please do not make payment yet. Please try again."
         );
       }
     });
   }
 
-  /* =====================================================
+  /* =========================================
      HEADER BUTTONS
-  ===================================================== */
+  ========================================= */
 
   document.querySelectorAll(".header-icons button").forEach(button => {
     const label = (button.getAttribute("aria-label") || "").toLowerCase();
@@ -971,9 +881,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   });
 
-  /* =====================================================
-     SEARCH
-  ===================================================== */
+  /* =========================================
+     SEARCH — CATEGORY-AWARE
+  ========================================= */
 
   function openSearch() {
     if (document.querySelector(".venes-search-box")) return;
@@ -986,13 +896,16 @@ document.addEventListener("DOMContentLoaded", async function () {
         <input id="venes-search-input"
           type="search"
           placeholder="Search Venes Collection...">
-        <button id="venes-search-close">×</button>
+        <button id="venes-search-close"
+          aria-label="Close search">×</button>
       </div>
     `;
 
     document.body.appendChild(box);
 
     const input = box.querySelector("#venes-search-input");
+
+    input.value = searchTerm;
     input.focus();
 
     box.querySelector("#venes-search-close").addEventListener("click", () => {
@@ -1001,13 +914,14 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
 
     input.addEventListener("input", () => {
-      renderProducts("all", input.value.trim());
+      searchTerm = input.value.trim();
+      renderProducts();
     });
   }
 
-  /* =====================================================
+  /* =========================================
      ACCOUNT
-  ===================================================== */
+  ========================================= */
 
   function openAccount() {
     if (document.querySelector(".venes-account-panel")) return;
@@ -1031,6 +945,10 @@ document.addEventListener("DOMContentLoaded", async function () {
       panel.remove();
     });
 
+    panel.addEventListener("click", event => {
+      if (event.target === panel) panel.remove();
+    });
+
     panel.querySelector("#account-shop").addEventListener("click", () => {
       panel.remove();
       window.location.href = "shop.html";
@@ -1042,9 +960,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     });
   }
 
-  /* =====================================================
+  /* =========================================
      CUSTOMER ORDERS INFORMATION
-  ===================================================== */
+  ========================================= */
 
   function openOrders() {
     const panel = document.createElement("div");
@@ -1068,15 +986,19 @@ document.addEventListener("DOMContentLoaded", async function () {
       panel.remove();
     });
 
+    panel.addEventListener("click", event => {
+      if (event.target === panel) panel.remove();
+    });
+
     panel.querySelector(".orders-shop-button").addEventListener("click", () => {
       panel.remove();
       window.location.href = "shop.html";
     });
   }
 
-  /* =====================================================
+  /* =========================================
      ESCAPE KEY
-  ===================================================== */
+  ========================================= */
 
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
@@ -1092,9 +1014,9 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
   });
 
-  /* =====================================================
+  /* =========================================
      START SHOP
-  ===================================================== */
+  ========================================= */
 
   createCart();
   updateCart();
