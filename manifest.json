@@ -1,0 +1,18 @@
+{
+  "name": "Venes Collection Admin",
+  "short_name": "Venes Admin",
+  "description": "Manage Venes Collection products, orders and deliveries.",
+  "start_url": "./admin.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f1ef",
+  "theme_color": "#111111",
+  "icons": [
+    {
+      "src": "./Venes-logo.png.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
