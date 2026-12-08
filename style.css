@@ -581,7 +581,7 @@ ABOUT
 FOOTER
 ========================================================= */
 
-.footer {
+footer {
   background: var(--bg);
   padding: 80px 5% 30px;
 }
