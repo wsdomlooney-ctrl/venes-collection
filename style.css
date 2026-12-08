@@ -2263,3 +2263,98 @@ VENES COLLECTION — PREMIUM HEADER ICONS
     flex-shrink: 0;
   }
 }
+
+/* =========================================================
+   VENES COLLECTION — PRODUCT COLOUR SELECTOR
+========================================================= */
+
+.product-color-selector {
+  margin: 25px 0 20px;
+}
+
+.product-color-selector > label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  margin-bottom: 14px;
+}
+
+.product-color-swatches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 13px;
+}
+
+.product-color-swatch {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  outline: 1px solid #c9c4bf;
+  cursor: pointer;
+  transition: transform 0.2s ease, outline 0.2s ease;
+  position: relative;
+}
+
+.product-color-swatch:hover {
+  transform: scale(1.12);
+}
+
+.product-color-swatch.selected {
+  outline: 2px solid #98764f;
+  outline-offset: 3px;
+  transform: scale(1.05);
+}
+
+.product-color-swatch:disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+  position: relative;
+}
+
+.product-color-swatch:disabled::after {
+  content: "";
+  position: absolute;
+  width: 140%;
+  height: 1px;
+  background: #777;
+  top: 50%;
+  left: -20%;
+  transform: rotate(-45deg);
+}
+
+.selected-color-name {
+  font-size: 12px;
+  color: #777;
+  margin-top: 12px;
+}
+
+.product-size-selector {
+  margin-top: 20px;
+  margin-bottom: 22px;
+}
+
+.preview-message {
+  margin-top: 12px;
+  color: #a33;
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .product-color-swatch {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+
+  .product-color-swatches {
+    gap: 12px;
+  }
+
+  .product-color-selector {
+    margin-top: 20px;
+  }
+}
