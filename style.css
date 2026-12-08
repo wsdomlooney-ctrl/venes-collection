@@ -1,3 +1,4 @@
+
 /* =========================================================
 VENES COLLECTION
 Premium Minimal Fashion Store
@@ -41,7 +42,6 @@ select,
 textarea {
   font-family: inherit;
 }
-
 
 /* =========================================================
 HEADER
@@ -95,8 +95,9 @@ HEADER
 .menu-toggle {
   display: none;
 }
+
 /* =========================================================
-   HEADER SOCIAL ICONS
+HEADER SOCIAL ICONS
 ========================================================= */
 
 .header-icons {
@@ -127,11 +128,9 @@ HEADER
   flex-shrink: 0;
 }
 
-
 /* MOBILE */
 
 @media (max-width: 650px) {
-
   .header-icons {
     gap: 7px;
   }
@@ -147,13 +146,10 @@ HEADER
     height: 22px;
     font-size: 16px;
   }
-
 }
 
-
-
 /* =========================================================
-   SHOP INTRO
+SHOP INTRO
 ========================================================= */
 
 .shop-intro {
@@ -186,7 +182,6 @@ HEADER
 }
 
 @media (max-width: 650px) {
-
   .shop-intro {
     padding: 45px 18px 42px;
   }
@@ -199,13 +194,10 @@ HEADER
   .shop-intro p {
     font-size: 14px;
   }
-
 }
 
-
-
 /* =========================================================
-   CATEGORIES
+CATEGORIES
 ========================================================= */
 
 .categories {
@@ -241,7 +233,6 @@ HEADER
 }
 
 @media (max-width: 650px) {
-
   .categories {
     gap: 20px;
     padding: 0 15px 38px;
@@ -251,11 +242,10 @@ HEADER
     font-size: 10px;
     letter-spacing: 0.8px;
   }
-
 }
 
 /* =========================================================
-   PRODUCT GRID
+PRODUCT GRID
 ========================================================= */
 
 .products {
@@ -302,7 +292,6 @@ HEADER
 }
 
 @media (max-width: 900px) {
-
   .products {
     grid-template-columns: repeat(2, 1fr);
     gap: 38px 12px;
@@ -312,11 +301,9 @@ HEADER
   .product-image {
     height: 360px;
   }
-
 }
 
 @media (max-width: 650px) {
-
   .products {
     grid-template-columns: repeat(2, 1fr);
     gap: 32px 10px;
@@ -326,9 +313,7 @@ HEADER
   .product-image {
     height: 250px;
   }
-
 }
-
 
 .product-details {
   padding: 14px 3px 0;
@@ -390,7 +375,6 @@ HEADER
 }
 
 @media (max-width: 650px) {
-
   .product-details {
     padding-top: 11px;
   }
@@ -408,12 +392,10 @@ HEADER
     height: 32px;
     font-size: 15px;
   }
-
 }
 
-
 /* =========================================================
-   CAMPAIGN
+CAMPAIGN
 ========================================================= */
 
 .campaign {
@@ -497,7 +479,6 @@ HEADER
 }
 
 @media (max-width: 650px) {
-
   .campaign {
     min-height: 430px;
   }
@@ -525,13 +506,10 @@ HEADER
     padding: 12px 24px;
     font-size: 10px;
   }
-
 }
 
-
-
 /* =========================================================
-   ABOUT
+ABOUT
 ========================================================= */
 
 .about {
@@ -584,7 +562,6 @@ HEADER
 }
 
 @media (max-width: 650px) {
-
   .about {
     padding: 75px 20px;
   }
@@ -598,13 +575,10 @@ HEADER
     font-size: 14px;
     line-height: 1.7;
   }
-
 }
 
-
-
 /* =========================================================
-   FOOTER
+FOOTER
 ========================================================= */
 
 .footer {
@@ -708,16 +682,13 @@ HEADER
 }
 
 @media (max-width: 800px) {
-
   .footer-content {
     grid-template-columns: 1fr 1fr;
     gap: 45px 30px;
   }
-
 }
 
 @media (max-width: 650px) {
-
   .footer {
     padding: 60px 6% 25px;
   }
@@ -744,10 +715,7 @@ HEADER
   .footer-bottom div {
     gap: 20px;
   }
-
 }
-
-
 
 /* =========================================================
 PRODUCT PREVIEW
@@ -838,7 +806,6 @@ PRODUCT PREVIEW
   pointer-events: auto;
 }
 
-
 /* =========================================================
 SIZE SELECTOR
 ========================================================= */
@@ -870,7 +837,6 @@ SIZE SELECTOR
 .product-size-selector select:focus {
   border-color: #111111;
 }
-
 
 /* =========================================================
 SHOPPING BAG
@@ -1021,7 +987,6 @@ SHOPPING BAG
   opacity: 0.85;
 }
 
-
 /* =========================================================
 QUANTITY
 ========================================================= */
@@ -1051,7 +1016,6 @@ QUANTITY
   text-align: center;
   font-size: 13px;
 }
-
 
 /* =========================================================
 SEARCH
@@ -1096,7 +1060,6 @@ SEARCH
   font-size: 28px;
   cursor: pointer;
 }
-
 
 /* =========================================================
 ACCOUNT
@@ -1173,7 +1136,6 @@ ACCOUNT
   text-align: left;
 }
 
-
 /* =========================================================
 ORDERS
 ========================================================= */
@@ -1246,7 +1208,6 @@ ORDERS
   letter-spacing: 1.5px;
   cursor: pointer;
 }
-
 
 /* =========================================================
 CHECKOUT
@@ -1382,13 +1343,11 @@ CHECKOUT
   cursor: pointer;
 }
 
-
 /* =========================================================
 TABLET
 ========================================================= */
 
 @media (max-width: 900px) {
-
   .navigation {
     gap: 22px;
   }
@@ -1405,16 +1364,13 @@ TABLET
   .footer-content {
     grid-template-columns: 2fr 1fr 1fr;
   }
-
 }
-
 
 /* =========================================================
 MOBILE
 ========================================================= */
 
 @media (max-width: 650px) {
-
   .header {
     height: 70px;
     padding: 0 18px;
@@ -1656,16 +1612,13 @@ MOBILE
     flex-direction: column;
     gap: 3px;
   }
-
 }
-
 
 /* =========================================================
 SMALL PHONES
 ========================================================= */
 
 @media (max-width: 400px) {
-
   .products {
     gap: 32px 8px;
   }
@@ -1677,10 +1630,10 @@ SMALL PHONES
   .campaign-content h2 {
     font-size: 48px;
   }
-
 }
+
 /* =========================================================
-   VENES SOCIAL LINKS
+VENES SOCIAL LINKS
 ========================================================= */
 
 .socials {
@@ -1713,9 +1666,8 @@ SMALL PHONES
   text-decoration: underline !important;
 }
 
-
 /* =========================================================
-   HEADER SOCIAL ICONS
+HEADER SOCIAL ICONS
 ========================================================= */
 
 .header-icons {
@@ -1746,7 +1698,6 @@ SMALL PHONES
 }
 
 @media (max-width: 650px) {
-
   .header-icons {
     gap: 6px;
   }
@@ -1756,10 +1707,10 @@ SMALL PHONES
     height: 21px;
     font-size: 15px;
   }
-
 }
+
 /* =========================================================
-   HOMEPAGE HERO LOGO
+HOMEPAGE HERO LOGO
 ========================================================= */
 
 .hero-logo {
@@ -1776,8 +1727,9 @@ SMALL PHONES
     margin-bottom: 16px;
   }
 }
+
 /* =========================================================
-   VENES CATALOG PAGE
+VENES CATALOG PAGE
 ========================================================= */
 
 .catalog-header {
@@ -1807,9 +1759,8 @@ SMALL PHONES
   line-height: 1.7;
 }
 
-
 /* =========================================================
-   CATALOG FILTERS
+CATALOG FILTERS
 ========================================================= */
 
 .catalog-filters {
@@ -1839,9 +1790,8 @@ SMALL PHONES
   border-bottom-color: #111;
 }
 
-
 /* =========================================================
-   CATALOG GRID
+CATALOG GRID
 ========================================================= */
 
 .catalog-grid {
@@ -1877,9 +1827,8 @@ SMALL PHONES
   transform: scale(1.03);
 }
 
-
 /* =========================================================
-   CATALOG BAG BUTTON
+CATALOG BAG BUTTON
 ========================================================= */
 
 .catalog-bag {
@@ -1905,9 +1854,8 @@ SMALL PHONES
   color: white;
 }
 
-
 /* =========================================================
-   CATALOG INFO
+CATALOG INFO
 ========================================================= */
 
 .catalog-info {
@@ -1926,9 +1874,8 @@ SMALL PHONES
   font-weight: 600;
 }
 
-
 /* =========================================================
-   CATALOG MESSAGE
+CATALOG MESSAGE
 ========================================================= */
 
 .catalog-message {
@@ -1942,13 +1889,11 @@ SMALL PHONES
   letter-spacing: 1px;
 }
 
-
 /* =========================================================
-   CATALOG MOBILE
+CATALOG MOBILE
 ========================================================= */
 
 @media (max-width: 900px) {
-
   .catalog-grid {
     grid-template-columns: repeat(2, 1fr);
     gap: 40px 12px;
@@ -1959,12 +1904,9 @@ SMALL PHONES
   .catalog-image {
     height: 360px;
   }
-
 }
 
-
 @media (max-width: 650px) {
-
   .catalog-header {
     padding: 50px 18px 35px;
   }
@@ -2016,10 +1958,10 @@ SMALL PHONES
   .catalog-message {
     padding-bottom: 65px;
   }
-
 }
+
 /* =========================================================
-   CATALOG IMAGE SIZE FIX
+CATALOG IMAGE SIZE FIX
 ========================================================= */
 
 .catalog-grid {
@@ -2035,15 +1977,12 @@ SMALL PHONES
 }
 
 @media (max-width: 900px) {
-
   .catalog-image {
     height: 300px;
   }
-
 }
 
 @media (max-width: 650px) {
-
   .catalog-grid {
     padding-left: 5%;
     padding-right: 5%;
@@ -2053,14 +1992,13 @@ SMALL PHONES
   .catalog-image {
     height: 210px;
   }
-
 }
+
 /* =========================================================
-   CATALOG DESKTOP CLEANUP
+CATALOG DESKTOP CLEANUP
 ========================================================= */
 
 @media (min-width: 901px) {
-
   .catalog-grid {
     width: 100%;
     max-width: 1250px;
@@ -2111,11 +2049,10 @@ SMALL PHONES
     right: 12px;
     bottom: 12px;
   }
-
 }
 
 /* =========================================================
-   VENES COLLECTION — SHOPPING BAG CHECKOUT FIX
+VENES COLLECTION — SHOPPING BAG CHECKOUT FIX
 ========================================================= */
 
 .cart-panel {
@@ -2173,9 +2110,10 @@ SMALL PHONES
     padding-bottom: calc(25px + env(safe-area-inset-bottom)) !important;
   }
 }
-/* =========================================
-   VENES COLLECTION — PREMIUM HEADER ICONS
-========================================= */
+
+/* =========================================================
+VENES COLLECTION — PREMIUM HEADER ICONS
+========================================================= */
 
 .header {
   min-height: 82px;
@@ -2185,53 +2123,84 @@ SMALL PHONES
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 16px;
+  gap: 12px;
 }
 
 .header-action {
   position: relative;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 0;
+  border: 1px solid transparent;
   border-radius: 50%;
   background: transparent;
-  color: #111;
+  color: #171512;
   cursor: pointer;
-  transition: background .2s ease, transform .2s ease;
+  transition:
+    background .25s ease,
+    border-color .25s ease,
+    color .25s ease,
+    transform .25s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .header-action svg {
   width: 22px;
   height: 22px;
   display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .25s ease;
 }
 
 .header-action:hover {
-  background: #e8e4e0;
-  transform: translateY(-1px);
+  background: #e9e4de;
+  border-color: #ded6cc;
+  color: #98764f;
+  transform: translateY(-2px);
+}
+
+.header-action:hover svg {
+  transform: scale(1.06);
+}
+
+.header-action:active {
+  transform: scale(.94);
 }
 
 .header-action:focus-visible {
-  outline: 2px solid #9b7951;
+  outline: 2px solid #98764f;
   outline-offset: 3px;
+}
+
+/* SHOPPING BAG ICON */
+
+.bag-action svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.7;
 }
 
 .bag-count {
   position: absolute;
-  top: 0;
+  top: 1px;
   right: 0;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 2px solid #f3f1ef;
   border-radius: 20px;
-  background: #111;
-  color: white;
+  background: #98764f;
+  color: #fff;
   font-size: 10px;
   font-weight: 700;
+  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2241,10 +2210,7 @@ SMALL PHONES
   display: none;
 }
 
-.bag-button svg {
-  width: 19px;
-  height: 19px;
-}
+/* ACTIVE NAVIGATION INDICATOR */
 
 .navigation a[aria-current="page"] {
   position: relative;
@@ -2257,8 +2223,10 @@ SMALL PHONES
   right: 0;
   bottom: -8px;
   height: 1px;
-  background: #9b7951;
+  background: #98764f;
 }
+
+/* MOBILE HEADER ICONS */
 
 @media (max-width: 650px) {
   .header {
@@ -2273,17 +2241,22 @@ SMALL PHONES
   }
 
   .header-icons {
-    gap: 3px;
+    gap: 2px;
   }
 
   .header-action {
-    width: 38px;
-    height: 38px;
+    width: 40px;
+    height: 40px;
   }
 
   .header-action svg {
-    width: 20px;
-    height: 20px;
+    width: 21px;
+    height: 21px;
+  }
+
+  .bag-action svg {
+    width: 21px;
+    height: 21px;
   }
 
   .menu-toggle {
