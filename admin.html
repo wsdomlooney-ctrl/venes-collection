@@ -42,6 +42,10 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .product-info{flex:1;min-width:0}
 .product-info strong{display:block;margin-bottom:5px}
 .product-info p{margin:4px 0;font-size:13px;color:#666}
+.product-tools{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:15px 0}
+.product-pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.product-pagination p{font-size:13px;color:#666;margin:0}
+.product-pagination button{margin:0}
 .size-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end;margin-bottom:8px}
 .size-row label{margin-top:4px}
 .actions{display:flex;flex-wrap:wrap;gap:5px}
@@ -65,6 +69,9 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 .sales-stats{grid-template-columns:1fr 1fr}
 .sales-stat strong{font-size:19px}
 .product{align-items:flex-start}
+.product-tools{grid-template-columns:1fr}
+.product-pagination{align-items:stretch}
+.product-pagination button{flex:1}
 .size-row{grid-template-columns:1fr 1fr}
 .size-row button{grid-column:1/-1}
 .detail-grid{grid-template-columns:1fr}
@@ -108,34 +115,14 @@ th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #eee;vertical-ali
 <div class="panel">
 <h2>Sales Overview</h2>
 <p class="muted small">Summary of your store orders and payment records.</p>
-
 <div class="sales-stats">
-<div class="sales-stat">
-<span>Total Orders</span>
-<strong id="salesTotalOrders">0</strong>
+<div class="sales-stat"><span>Total Orders</span><strong id="salesTotalOrders">0</strong></div>
+<div class="sales-stat"><span>Total Order Value</span><strong id="salesOrderValue">GH₵0.00</strong></div>
+<div class="sales-stat"><span>Amount Received</span><strong id="salesPaidValue">GH₵0.00</strong></div>
+<div class="sales-stat"><span>Outstanding Balance</span><strong id="salesOutstandingValue">GH₵0.00</strong></div>
+<div class="sales-stat"><span>Partially Paid Orders</span><strong id="salesPartialCount">0</strong></div>
+<div class="sales-stat"><span>Delivered Orders</span><strong id="salesDeliveredCount">0</strong></div>
 </div>
-<div class="sales-stat">
-<span>Total Order Value</span>
-<strong id="salesOrderValue">GH₵0.00</strong>
-</div>
-<div class="sales-stat">
-<span>Amount Received</span>
-<strong id="salesPaidValue">GH₵0.00</strong>
-</div>
-<div class="sales-stat">
-<span>Outstanding Balance</span>
-<strong id="salesOutstandingValue">GH₵0.00</strong>
-</div>
-<div class="sales-stat">
-<span>Partially Paid Orders</span>
-<strong id="salesPartialCount">0</strong>
-</div>
-<div class="sales-stat">
-<span>Delivered Orders</span>
-<strong id="salesDeliveredCount">0</strong>
-</div>
-</div>
-
 <p class="sales-note">
 Cancelled orders are excluded from sales totals. Amount Received is calculated from recorded customer payments. Outstanding Balance is the remaining amount on non-cancelled orders.
 </p>
@@ -196,8 +183,32 @@ Product is active and visible
 
 <div class="panel">
 <h2>Products</h2>
+<p class="muted small">Search, filter and manage your store products.</p>
+
+<div class="product-tools">
+<input id="productSearch" type="search" placeholder="Search product name..." oninput="filterProducts()">
+<select id="productCategoryFilter" onchange="filterProducts()">
+<option value="">All Categories</option>
+<option>Shirts</option>
+<option>T-Shirts</option>
+<option>Jeans</option>
+<option>Trousers</option>
+<option>Hoodies</option>
+<option>Shoes</option>
+<option>Bags</option>
+<option>Accessories</option>
+<option>Other</option>
+</select>
+</div>
+
 <div id="productsMessage" class="message hidden"></div>
 <div id="productsList"><p class="muted">Loading products...</p></div>
+
+<div id="productPagination" class="product-pagination hidden">
+<button id="previousProductPage" class="secondary" onclick="changeProductPage(-1)">Previous</button>
+<p id="productPageInfo">Page 1</p>
+<button id="nextProductPage" onclick="changeProductPage(1)">Next</button>
+</div>
 </div>
 
 <div class="panel">
@@ -228,6 +239,8 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentProducts=[];
 let editingProductId=null;
 let activeOrderId=null;
+let productPage=1;
+const productsPerPage=10;
 
 function newId(){return crypto.randomUUID()}
 
@@ -256,9 +269,7 @@ function getPaymentStatus(amountPaid,total){
 }
 
 function paymentStatusLabel(status){
-  return (status||"unpaid")
-    .replace("_"," ")
-    .replace(/\b\w/g,c=>c.toUpperCase());
+  return (status||"unpaid").replace("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
 }
 
 async function login(){
@@ -312,7 +323,6 @@ async function openDashboard(){
 
   document.getElementById("loginPanel").classList.add("hidden");
   document.getElementById("dashboard").classList.remove("hidden");
-
   await loadDashboard();
 }
 
@@ -323,12 +333,10 @@ async function loadDashboard(){
 function addSizeRow(size="",stock=""){
   const row=document.createElement("div");
   row.className="size-row";
-
   row.innerHTML=`
     <div><label>Size</label><input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M"></div>
     <div><label>Stock quantity</label><input class="stockValue" type="number" min="0" step="1" value="${escapeHTML(stock)}" placeholder="0"></div>
     <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>`;
-
   document.getElementById("sizesContainer").appendChild(row);
 }
 
@@ -340,25 +348,16 @@ function getSizes(){
     const raw=row.querySelector(".stockValue").value.trim();
 
     if(!size&&!raw)continue;
-
-    if(!size||raw===""){
-      throw new Error("Complete both size and stock quantity.");
-    }
+    if(!size||raw==="")throw new Error("Complete both size and stock quantity.");
 
     const stock=Number(raw);
-
-    if(!Number.isInteger(stock)||stock<0){
-      throw new Error("Stock must be a whole number of zero or more.");
-    }
+    if(!Number.isInteger(stock)||stock<0)throw new Error("Stock must be a whole number of zero or more.");
 
     sizes.push({size,stock});
   }
 
   const names=sizes.map(x=>x.size.toLowerCase());
-
-  if(new Set(names).size!==names.length){
-    throw new Error("Each size should only appear once.");
-  }
+  if(new Set(names).size!==names.length)throw new Error("Each size should only appear once.");
 
   return sizes;
 }
@@ -408,9 +407,7 @@ async function saveProduct(event){
       const path=productId+"/"+newId()+"."+extension;
 
       const {error}=await db.storage.from("product-images").upload(path,imageFile,{
-        cacheControl:"3600",
-        upsert:false,
-        contentType:imageFile.type
+        cacheControl:"3600",upsert:false,contentType:imageFile.type
       });
 
       if(error)throw new Error("Photo upload error: "+error.message);
@@ -431,23 +428,21 @@ async function saveProduct(event){
     };
 
     const {error:productError}=await db.from("products").upsert(productData,{onConflict:"id"});
-
     if(productError)throw new Error("Product save error: "+productError.message);
 
     const {error:deleteError}=await db.from("product_variants").delete().eq("product_id",productId);
-
     if(deleteError)throw new Error("Product saved, but sizes could not be updated: "+deleteError.message);
 
     if(sizes.length){
       const {error}=await db.from("product_variants").insert(
         sizes.map(item=>({product_id:productId,size:item.size,stock:item.stock}))
       );
-
       if(error)throw new Error("Product saved, but stock update failed: "+error.message);
     }
 
     resetForm();
     showMessage("productMessage","Product successfully saved.","success");
+    productPage=1;
     await loadProducts();
 
   }catch(error){
@@ -458,33 +453,44 @@ async function saveProduct(event){
   }
 }
 
-async function loadProducts(){
+/* PRODUCT SEARCH, FILTER AND PAGINATION */
+
+function filterProducts(){
+  productPage=1;
+  renderProducts();
+}
+
+function changeProductPage(direction){
+  productPage+=direction;
+  renderProducts();
+}
+
+function renderProducts(){
   const list=document.getElementById("productsList");
-  list.innerHTML='<p class="muted">Loading products...</p>';
+  const pagination=document.getElementById("productPagination");
+  const search=(document.getElementById("productSearch").value||"").trim().toLowerCase();
+  const category=document.getElementById("productCategoryFilter").value;
 
-  const {data:products,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+  const filtered=currentProducts.filter(product=>{
+    const matchesSearch=(product.name||"").toLowerCase().includes(search);
+    const matchesCategory=!category||product.category===category;
+    return matchesSearch&&matchesCategory;
+  });
 
-  if(error){
-    list.innerHTML="";
-    showMessage("productsMessage","Could not load products: "+error.message,"error");
+  if(!filtered.length){
+    list.innerHTML='<p class="muted">No products match your search or category.</p>';
+    pagination.classList.add("hidden");
     return;
   }
 
-  hideMessage("productsMessage");
-  currentProducts=products||[];
+  const pageCount=Math.ceil(filtered.length/productsPerPage);
+  productPage=Math.max(1,Math.min(productPage,pageCount));
 
-  document.getElementById("productCount").textContent=currentProducts.length;
-  document.getElementById("activeCount").textContent=currentProducts.filter(p=>p.is_active).length;
+  const start=(productPage-1)*productsPerPage;
+  const pageProducts=filtered.slice(start,start+productsPerPage);
 
-  if(!currentProducts.length){
-    list.innerHTML='<p class="muted">No products have been added yet.</p>';
-    return;
-  }
-
-  const {data:variants}=await db.from("product_variants").select("*");
-
-  list.innerHTML=currentProducts.map(product=>{
-    const rows=(variants||[]).filter(v=>v.product_id===product.id);
+  list.innerHTML=pageProducts.map(product=>{
+    const rows=product._variants||[];
     const stock=rows.reduce((sum,v)=>sum+Number(v.stock||0),0);
     const sizes=rows.length
       ?rows.map(v=>escapeHTML(v.size)+" ("+Number(v.stock)+")").join(", ")
@@ -508,6 +514,53 @@ async function loadProducts(){
       </div>
     </div>`;
   }).join("");
+
+  document.getElementById("productPageInfo").textContent=
+    `Showing ${start+1}–${Math.min(start+productsPerPage,filtered.length)} of ${filtered.length} products · Page ${productPage} of ${pageCount}`;
+
+  document.getElementById("previousProductPage").disabled=productPage===1;
+  document.getElementById("nextProductPage").disabled=productPage===pageCount;
+  pagination.classList.remove("hidden");
+}
+
+async function loadProducts(){
+  const list=document.getElementById("productsList");
+  list.innerHTML='<p class="muted">Loading products...</p>';
+  document.getElementById("productPagination").classList.add("hidden");
+
+  const {data:products,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+
+  if(error){
+    list.innerHTML="";
+    showMessage("productsMessage","Could not load products: "+error.message,"error");
+    return;
+  }
+
+  hideMessage("productsMessage");
+  currentProducts=products||[];
+
+  document.getElementById("productCount").textContent=currentProducts.length;
+  document.getElementById("activeCount").textContent=currentProducts.filter(p=>p.is_active).length;
+
+  if(!currentProducts.length){
+    list.innerHTML='<p class="muted">No products have been added yet.</p>';
+    return;
+  }
+
+  const {data:variants,error:variantError}=await db.from("product_variants").select("*");
+
+  if(variantError){
+    list.innerHTML="";
+    showMessage("productsMessage","Could not load product sizes: "+variantError.message,"error");
+    return;
+  }
+
+  currentProducts=currentProducts.map(product=>({
+    ...product,
+    _variants:(variants||[]).filter(v=>v.product_id===product.id)
+  }));
+
+  renderProducts();
 }
 
 async function editProduct(id){
@@ -575,28 +628,19 @@ async function deleteProduct(id){
 }
 
 /* SALES SUMMARY */
+
 function updateSalesSummary(orders){
   const activeOrders=orders.filter(o=>(o.status||"pending")!=="cancelled");
 
-  const totalOrderValue=activeOrders.reduce(
-    (sum,o)=>sum+Number(o.total||0),0
-  );
-
-  const amountReceived=activeOrders.reduce(
-    (sum,o)=>sum+Number(o.amount_paid||0),0
-  );
-
-  const outstanding=activeOrders.reduce(
-    (sum,o)=>sum+Math.max(0,Number(o.total||0)-Number(o.amount_paid||0)),0
-  );
+  const totalOrderValue=activeOrders.reduce((sum,o)=>sum+Number(o.total||0),0);
+  const amountReceived=activeOrders.reduce((sum,o)=>sum+Number(o.amount_paid||0),0);
+  const outstanding=activeOrders.reduce((sum,o)=>sum+Math.max(0,Number(o.total||0)-Number(o.amount_paid||0)),0);
 
   const partiallyPaidOrders=activeOrders.filter(
     o=>Number(o.amount_paid||0)>0&&Number(o.amount_paid||0)<Number(o.total||0)
   );
 
-  const deliveredOrders=activeOrders.filter(
-    o=>o.status==="delivered"
-  );
+  const deliveredOrders=activeOrders.filter(o=>o.status==="delivered");
 
   document.getElementById("salesTotalOrders").textContent=activeOrders.length;
   document.getElementById("salesOrderValue").textContent=money(totalOrderValue);
@@ -610,9 +654,7 @@ async function loadOrders(){
   const list=document.getElementById("ordersList");
   list.innerHTML='<p class="muted">Loading orders...</p>';
 
-  const {data:orders,error}=await db.from("orders")
-    .select("*")
-    .order("created_at",{ascending:false});
+  const {data:orders,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
 
   if(error){
     document.getElementById("orderCount").textContent="—";
@@ -640,14 +682,8 @@ async function loadOrders(){
       <table>
         <thead>
           <tr>
-            <th>Order</th>
-            <th>Customer</th>
-            <th>Total</th>
-            <th>Paid</th>
-            <th>Balance</th>
-            <th>Payment</th>
-            <th>Status</th>
-            <th>Details</th>
+            <th>Order</th><th>Customer</th><th>Total</th><th>Paid</th>
+            <th>Balance</th><th>Payment</th><th>Status</th><th>Details</th>
           </tr>
         </thead>
         <tbody>
@@ -711,16 +747,9 @@ async function openOrderDetails(orderId){
     </div>
 
     <h3>Customer Information</h3>
-
     <div class="detail-grid">
-      <div class="detail-card">
-        <strong>Name</strong>
-        <p>${escapeHTML(order.customer_name)}</p>
-      </div>
-      <div class="detail-card">
-        <strong>Phone</strong>
-        <p>${escapeHTML(order.phone)}</p>
-      </div>
+      <div class="detail-card"><strong>Name</strong><p>${escapeHTML(order.customer_name)}</p></div>
+      <div class="detail-card"><strong>Phone</strong><p>${escapeHTML(order.phone)}</p></div>
     </div>
 
     <div class="detail-card" style="margin-top:10px">
@@ -731,18 +760,9 @@ async function openOrderDetails(orderId){
     </div>
 
     <h3>Products Ordered</h3>
-
     <div class="table-wrap">
       <table>
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Size</th>
-            <th>Qty</th>
-            <th>Unit Price</th>
-            <th>Line Total</th>
-          </tr>
-        </thead>
+        <thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit Price</th><th>Line Total</th></tr></thead>
         <tbody>
           ${(items||[]).map(item=>`
             <tr>
@@ -751,42 +771,20 @@ async function openOrderDetails(orderId){
               <td>${Number(item.quantity)}</td>
               <td>${money(item.unit_price)}</td>
               <td>${money(item.line_total)}</td>
-            </tr>
-          `).join("")}
+            </tr>`).join("")}
         </tbody>
       </table>
     </div>
 
     <h3>Payment Summary</h3>
-
-    <div class="total-line">
-      <span>Subtotal</span>
-      <strong>${money(order.subtotal)}</strong>
-    </div>
-
-    <div class="total-line">
-      <span>Discount</span>
-      <strong>${money(order.discount)}</strong>
-    </div>
-
-    <div class="total-line">
-      <span>Order Total</span>
-      <strong>${money(total)}</strong>
-    </div>
+    <div class="total-line"><span>Subtotal</span><strong>${money(order.subtotal)}</strong></div>
+    <div class="total-line"><span>Discount</span><strong>${money(order.discount)}</strong></div>
+    <div class="total-line"><span>Order Total</span><strong>${money(total)}</strong></div>
 
     <div class="payment-box">
-      <div class="total-line">
-        <span>Amount Paid</span>
-        <strong>${money(amountPaid)}</strong>
-      </div>
-      <div class="total-line">
-        <span>Outstanding Balance</span>
-        <strong>${money(balance)}</strong>
-      </div>
-      <div class="total-line">
-        <span>Payment Status</span>
-        <strong class="payment-status">${escapeHTML(paymentStatusLabel(order.payment_status))}</strong>
-      </div>
+      <div class="total-line"><span>Amount Paid</span><strong>${money(amountPaid)}</strong></div>
+      <div class="total-line"><span>Outstanding Balance</span><strong>${money(balance)}</strong></div>
+      <div class="total-line"><span>Payment Status</span><strong class="payment-status">${escapeHTML(paymentStatusLabel(order.payment_status))}</strong></div>
     </div>
 
     <p><strong>Payment method:</strong> ${escapeHTML(order.payment_method||"Not specified")}</p>
@@ -795,28 +793,17 @@ async function openOrderDetails(orderId){
     <p class="muted small">Enter the total amount the customer has paid so far, including any previous deposits.</p>
 
     <label>Amount Paid So Far (GH₵)</label>
-    <input
-      id="amountPaidInput"
-      type="number"
-      min="0"
-      max="${total}"
-      step="0.01"
-      value="${amountPaid.toFixed(2)}"
-    >
+    <input id="amountPaidInput" type="number" min="0" max="${total}" step="0.01" value="${amountPaid.toFixed(2)}">
 
     <p class="muted small">The outstanding balance and payment status will update automatically when you record the payment.</p>
-
     <div id="paymentUpdateMessage" class="message hidden"></div>
     <button id="recordPaymentButton" onclick="recordPayment()">Record Payment</button>
 
     <h3>Update Order Delivery Status</h3>
-
     <label>Order Status</label>
     <select id="editOrderStatus">
       ${["pending","confirmed","processing","dispatched","shipped","delivered","cancelled"].map(s=>`
-        <option value="${s}" ${order.status===s?"selected":""}>
-          ${s.charAt(0).toUpperCase()+s.slice(1)}
-        </option>
+        <option value="${s}" ${order.status===s?"selected":""}>${s.charAt(0).toUpperCase()+s.slice(1)}</option>
       `).join("")}
     </select>
 
@@ -826,6 +813,7 @@ async function openOrderDetails(orderId){
 }
 
 /* RECORD PAYMENT */
+
 async function recordPayment(){
   if(!activeOrderId)return;
 
@@ -842,9 +830,7 @@ async function recordPayment(){
   button.textContent="Recording...";
 
   const {data:order,error:fetchError}=await db.from("orders")
-    .select("total,payment_status")
-    .eq("id",activeOrderId)
-    .single();
+    .select("total,payment_status").eq("id",activeOrderId).single();
 
   if(fetchError){
     button.disabled=false;
@@ -884,17 +870,14 @@ async function recordPayment(){
     return;
   }
 
-  showMessage(
-    "paymentUpdateMessage",
-    "Payment recorded successfully. Status: "+paymentStatusLabel(paymentStatus)+". Outstanding balance: "+money(total-amount)+".",
-    "success"
-  );
+  showMessage("paymentUpdateMessage","Payment recorded successfully. Status: "+paymentStatusLabel(paymentStatus)+". Outstanding balance: "+money(total-amount)+".","success");
 
   await loadOrders();
   await openOrderDetails(activeOrderId);
 }
 
 /* UPDATE ORDER DELIVERY STATUS */
+
 async function saveOrderChanges(){
   if(!activeOrderId)return;
 
@@ -904,9 +887,7 @@ async function saveOrderChanges(){
 
   const status=document.getElementById("editOrderStatus").value;
 
-  const {error}=await db.from("orders").update({
-    status
-  }).eq("id",activeOrderId);
+  const {error}=await db.from("orders").update({status}).eq("id",activeOrderId);
 
   button.disabled=false;
   button.textContent="Save Order Status";
