@@ -228,6 +228,22 @@ button, input, select, textarea {
     min-height: 42px;
   }
 }
+   .order-status-badge{
+ display:inline-block;
+ padding:6px 10px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:700;
+ white-space:nowrap;
+ background:#eee;
+ color:#444;
+}
+.status-pending{background:#fff2cc;color:#805b00}
+.status-confirmed{background:#e7f1ff;color:#174d86}
+.status-processing{background:#eee8ff;color:#56369a}
+.status-dispatched,.status-shipped{background:#e5f4ff;color:#075985}
+.status-delivered{background:#e5f5e9;color:#17632a}
+.status-cancelled{background:#ffeded;color:#a11}
 </style>
 </head>
 <body>
@@ -786,6 +802,19 @@ async function loadOrders(){
  renderDeliveries();
 }
 function orderTable(orders){
+   function orderStatusBadge(status){
+ const value=(status||"pending").toLowerCase();
+ const labels={
+  pending:"Pending",
+  confirmed:"Confirmed",
+  processing:"Processing",
+  dispatched:"Dispatched",
+  shipped:"Shipped",
+  delivered:"Delivered",
+  cancelled:"Cancelled"
+ };
+ return `<span class="order-status-badge status-${value}">${labels[value]||value}</span>`;
+}
  if(!orders.length)return '<p class="muted">No orders found.</p>';
  return `<div class="table-wrap"><table>
  <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Paid</th><th>Balance</th><th>Payment</th><th>Status</th><th>Details</th></tr></thead>
@@ -795,7 +824,7 @@ function orderTable(orders){
  <td><strong>${escapeHTML(o.customer_name)}</strong><br>${escapeHTML(o.phone)}</td>
  <td>${money(total)}</td><td>${money(paid)}</td><td>${money(Math.max(0,total-paid))}</td>
  <td>${escapeHTML(paymentStatusLabel(o.payment_status))}</td>
- <td>${escapeHTML(o.status||"pending")}</td>
+<td>${orderStatusBadge(o.status)}</td>
  <td><button onclick="openOrderDetails('${o.id}')">View Order</button></td></tr>`;
  }).join("")}</tbody></table></div>`;
 }
