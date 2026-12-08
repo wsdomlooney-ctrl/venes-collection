@@ -413,10 +413,16 @@ document.addEventListener("DOMContentLoaded", async function () {
 
       swatchContainer.querySelectorAll(".product-color-swatch").forEach(button => {
         button.addEventListener("click", () => {
-          selectedColor = button.dataset.color;
-          renderColorOptions();
-          renderSizeOptions();
-        });
+  selectedColor = button.dataset.color;
+
+  sizeSelect.value = "";
+
+  const message = preview.querySelector(".preview-message");
+  if (message) message.textContent = "";
+
+  renderColorOptions();
+  renderSizeOptions();
+});
       });
     }
 
