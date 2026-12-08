@@ -1,308 +1,140 @@
+
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0">
+  <title>Collection | Venes Collection</title>
 
-  <title>Venes Collection | Catalog</title>
+  <meta name="description"
+    content="Explore the Venes Collection fashion and lifestyle catalog for men and women in Accra, Ghana.">
 
-  <meta
-    name="description"
-    content="Shop the Venes Collection catalog — contemporary fashion, shoes, bags and accessories.">
+  <meta name="theme-color" content="#f3f1ef">
 
   <link rel="stylesheet" href="style.css">
 
-  <link
-    rel="stylesheet"
+  <link rel="stylesheet"
     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
 </head>
 
 <body>
 
-<!-- =========================================================
-     HEADER
-========================================================= -->
-
 <header class="header">
 
+  <button class="menu-toggle" aria-label="Open menu">
+    ☰
+  </button>
+
   <a href="index.html" class="brand">
-
-    <img
-      src="venes-logo.jpg"
-      alt="Venes Collection">
-
+    <img src="venes-logo.jpg" alt="Venes Collection">
   </a>
 
-
-  
-
+  <nav class="navigation" id="mobile-navigation">
+    <a href="index.html">HOME</a>
+    <a href="shop.html">SHOP</a>
+    <a href="collection.html">COLLECTION</a>
+    <a href="about.html">ABOUT</a>
+    <a href="contact.html">CONTACT</a>
+  </nav>
 
   <div class="header-icons">
 
-    <a
-      href="https://www.tiktok.com/@veronica.doeveve"
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="TikTok"
-      class="social-icon">
-
-      <i class="fa-brands fa-tiktok"></i>
-
-    </a>
-
-
-    <a
-      href="https://wa.me/233559584979"
+    <a href="https://wa.me/233559584979"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="WhatsApp"
       class="social-icon">
-
       <i class="fa-brands fa-whatsapp"></i>
-
     </a>
 
-
-    <button
-      aria-label="Search">
-      ⌕
-    </button>
-
-
-    <button
-      aria-label="Account">
-      ♙
-    </button>
-
-
-    <button
-      aria-label="Shopping Bag">
-      ♧
-    </button>
+    <button aria-label="Search">⌕</button>
+    <button aria-label="Account">♙</button>
+    <button aria-label="Shopping Bag">♧</button>
 
   </div>
 
 </header>
 
 
-<!-- =========================================================
-     CATALOG HEADER
-========================================================= -->
-
 <main>
 
-<section class="catalog-header">
+  <section class="shop-intro">
 
-  <p class="catalog-eyebrow">
-    VENES COLLECTION
-  </p>
+    <p class="eyebrow">VENES COLLECTION</p>
 
-  <h1>
-    SHOP THE CATALOG
-  </h1>
+    <h1>EXPLORE THE COLLECTION</h1>
 
-  <p>
-    Discover our latest pieces, selected for your everyday style.
-  </p>
+    <p>
+      Discover fashion and lifestyle essentials for men and women.
+      Find your style, express your confidence.
+    </p>
 
-</section>
+    <p>
+      Everything Style, All in One Place.
+    </p>
 
-
-<!-- =========================================================
-     CATALOG FILTERS
-========================================================= -->
-
-<div class="catalog-filters">
-
-  <button
-    class="catalog-filter active"
-    data-filter="all">
-    ALL
-  </button>
-
-  <button
-    class="catalog-filter"
-    data-filter="new">
-    NEW
-  </button>
-
-  <button
-    class="catalog-filter"
-    data-filter="shoes">
-    SHOES
-  </button>
-
-  <button
-    class="catalog-filter"
-    data-filter="clothing">
-    CLOTHING
-  </button>
-
-  <button
-    class="catalog-filter"
-    data-filter="bags">
-    BAGS
-  </button>
-
-  <button
-    class="catalog-filter"
-    data-filter="accessories">
-    ACCESSORIES
-  </button>
-
-</div>
+  </section>
 
 
-<!-- =========================================================
-     CATALOG
-========================================================= -->
+  <section id="shop">
 
-<section class="catalog-grid">
-
-
-  <!-- PRODUCT 1 -->
-
-  <article
-    class="catalog-card"
-    data-category="shoes">
-
-    <div class="catalog-image">
-
-      <img
-        src="IMG_0075.jpeg"
-        alt="Venes Blue Sandals">
-
-      <button
-        class="catalog-bag"
-        aria-label="Add Venes Blue Sandals to bag">
-
-        <i class="fa-solid fa-bag-shopping"></i>
-
-      </button>
-
+    <div class="categories">
+      <button class="category active"
+        data-category="all">ALL</button>
     </div>
 
+    <div class="products">
+      <p>Loading our collection...</p>
+    </div>
 
-    <div class="catalog-info">
+  </section>
+
+
+  <section class="campaign">
+
+    <div class="campaign-content">
+
+      <p>VENES COLLECTION</p>
 
       <h2>
-        Venes Blue Sandals
+        MAKE YOUR<br>
+        STATEMENT
       </h2>
 
-      <p class="catalog-price">
-        GH₵120
-      </p>
+      <span>STYLE FOR EVERY LIFESTYLE</span>
+
+      <a href="shop.html" class="campaign-button">
+        SHOP ALL PRODUCTS
+      </a>
 
     </div>
 
-  </article>
-
-
-  <!-- PRODUCT 2 -->
-
-  <article
-    class="catalog-card"
-    data-category="clothing">
-
-    <div class="catalog-image">
-
-      <img
-        src="IMG_0077.jpeg"
-        alt="Venes Jeans Trouser">
-
-      <button
-        class="catalog-bag"
-        aria-label="Add Venes Jeans Trouser to bag">
-
-        <i class="fa-solid fa-bag-shopping"></i>
-
-      </button>
-
-    </div>
-
-
-    <div class="catalog-info">
-
-      <h2>
-        Venes Jeans Trouser
-      </h2>
-
-      <p class="catalog-price">
-        GH₵200
-      </p>
-
-    </div>
-
-  </article>
-
-
-  <!-- MORE PRODUCTS CAN BE ADDED HERE -->
-
-</section>
-
-
-<!-- =========================================================
-     CATALOG MESSAGE
-========================================================= -->
-
-<section class="catalog-message">
-
-  <p>
-    More Venes pieces are coming soon.
-  </p>
-
-</section>
+  </section>
 
 </main>
 
 
-<!-- =========================================================
-     FOOTER
-========================================================= -->
-
-<footer class="footer">
+<footer>
 
   <div class="footer-content">
 
-
     <div class="footer-brand">
 
-      <h2>
-        VENES
-      </h2>
+      <h2>VENES</h2>
 
       <p>
-        Quality you can feel. Style you can afford.
+        Fashion and lifestyle essentials for men and women.
+        Based in Accra, Ghana.
+        Everything Style, All in One Place.
       </p>
 
-
       <div class="socials">
-
-        <a
-          href="https://www.tiktok.com/@veronica.doeveve"
+        <a href="https://wa.me/233559584979"
           target="_blank"
           rel="noopener noreferrer">
-
-          TIKTOK
-
-        </a>
-
-
-        <a
-          href="https://wa.me/233559584979"
-          target="_blank"
-          rel="noopener noreferrer">
-
           WHATSAPP
-
         </a>
-
       </div>
 
     </div>
@@ -310,37 +142,46 @@
 
     <div class="footer-column">
 
-      <h3>
-        SHOP
-      </h3>
+      <h3>SHOP</h3>
 
-      <a href="shop.html">
-        Shop All
-      </a>
-
-      <a href="collection.html">
-        Catalog
-      </a>
+      <a href="shop.html">Shop All</a>
+      <a href="collection.html">Our Collection</a>
 
     </div>
 
 
     <div class="footer-column">
 
-      <h3>
-        VENES
-      </h3>
+      <h3>COMPANY</h3>
 
-      <a href="about.html">
-        About Us
-      </a>
-
-      <a href="contact.html">
-        Contact
-      </a>
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact Us</a>
 
     </div>
 
+
+    <div class="footer-column">
+
+      <h3>HELP &amp; SUPPORT</h3>
+
+      <a href="contact.html">Delivery Information</a>
+      <a href="returns.html">Returns &amp; Exchanges</a>
+      <a href="privacy.html">Privacy Policy</a>
+
+    </div>
+
+  </div>
+
+
+  <div class="footer-delivery">
+
+    <p><strong>DELIVERY DAYS: TUESDAY &amp; FRIDAY</strong></p>
+
+    <p>
+      Accra delivery fees depend on location.
+      Outside Accra, GH₵15 station dispatch fee applies.
+      Customers pay onward transport separately.
+    </p>
 
   </div>
 
@@ -348,16 +189,27 @@
   <div class="footer-bottom">
 
     <p>
-      © 2026 Venes Collection. All rights reserved.
+      © 2026 VENES COLLECTION. ALL RIGHTS RESERVED.
     </p>
+
+    <div>
+      <a href="privacy.html">PRIVACY POLICY</a>
+      <a href="returns.html">RETURNS POLICY</a>
+      <a href="contact.html">CONTACT</a>
+    </div>
 
   </div>
 
 </footer>
 
 
-<script src="script.js"></script>
+<!-- LOAD SUPABASE BEFORE THE SHOP SYSTEM -->
+<script
+  src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
+  defer>
+</script>
+
+<script src="script.js" defer></script>
 
 </body>
-
 </html>
