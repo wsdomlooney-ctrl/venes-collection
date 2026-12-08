@@ -331,69 +331,116 @@ async function loadDashboard(){
 
 /* COLOUR, SIZE AND STOCK MANAGEMENT */
 
-function addSizeRow(size="",stock="",color="#111111"){
+function addColorChoice(color="#111111"){
+  const row=document.createElement("div");
+  row.className="color-choice-row";
+  row.style.cssText="display:flex;align-items:center;gap:10px;margin:10px 0";
+
+  row.innerHTML=`
+    <input class="availableColor" type="color"
+      value="${/^#[0-9a-f]{6}$/i.test(color)?color:"#111111"}"
+      style="width:65px;height:45px;padding:4px">
+    <span class="colorCode">${color.toUpperCase()}</span>
+    <button type="button" class="danger"
+      onclick="this.parentElement.remove()">Remove</button>
+  `;
+
+  row.querySelector(".availableColor").addEventListener("input",function(){
+    row.querySelector(".colorCode").textContent=this.value.toUpperCase();
+  });
+
+  document.getElementById("colorsContainer").appendChild(row);
+}
+
+function addSizeRow(size="",stock=""){
   const row=document.createElement("div");
   row.className="size-row";
+
   row.innerHTML=`
     <div>
-      <label>Colour</label>
-      <input class="colorValue" type="color"
-        value="${/^#[0-9a-f]{6}$/i.test(color||"")?color:"#111111"}"
-        aria-label="Choose product colour">
-    </div>
-    <div>
       <label>Size</label>
-      <input class="sizeValue" value="${escapeHTML(size)}" placeholder="e.g. M or One Size">
+      <input class="sizeValue" value="${escapeHTML(size)}"
+        placeholder="e.g. M or One Size">
     </div>
     <div>
       <label>Stock quantity</label>
       <input class="stockValue" type="number" min="0" step="1"
         value="${escapeHTML(stock)}" placeholder="0">
     </div>
-    <button type="button" class="danger" onclick="this.parentElement.remove()">Remove</button>`;
+    <button type="button" class="danger"
+      onclick="this.parentElement.remove()">Remove</button>
+  `;
+
   document.getElementById("sizesContainer").appendChild(row);
+}
+
+function getColors(){
+  const colors=[...document.querySelectorAll(".availableColor")]
+    .map(input=>input.value.toUpperCase());
+
+  if(!colors.length)throw new Error("Add at least one product colour.");
+
+  if(new Set(colors).size!==colors.length){
+    throw new Error("You have selected the same colour more than once.");
+  }
+
+  return colors;
 }
 
 function getSizes(){
   const sizes=[];
 
   for(const row of document.querySelectorAll(".size-row")){
-    const color=row.querySelector(".colorValue").value.toUpperCase();
     const size=row.querySelector(".sizeValue").value.trim();
     const raw=row.querySelector(".stockValue").value.trim();
 
     if(!size&&raw==="")continue;
-    if(!size||raw==="")throw new Error("Complete the colour, size and stock for every row.");
+
+    if(!size||raw===""){
+      throw new Error("Complete every size and stock quantity.");
+    }
 
     const stock=Number(raw);
+
     if(!Number.isInteger(stock)||stock<0){
       throw new Error("Stock must be a whole number of zero or more.");
     }
 
-    sizes.push({color,size,stock});
+    sizes.push({size,stock});
   }
 
-  const combinations=sizes.map(x=>x.color+"|"+x.size.toLowerCase());
-  if(new Set(combinations).size!==combinations.length){
-    throw new Error("The same colour and size combination can only be added once.");
+  if(!sizes.length)throw new Error("Add at least one size and stock quantity.");
+
+  if(new Set(sizes.map(x=>x.size.toLowerCase())).size!==sizes.length){
+    throw new Error("Each size should only be added once.");
   }
 
-  return sizes;
+  const colors=getColors();
+
+  return colors.flatMap(color=>
+    sizes.map(item=>({
+      color,
+      size:item.size,
+      stock:item.stock
+    }))
+  );
 }
 
 function resetForm(){
   editingProductId=null;
   document.getElementById("productForm").reset();
   document.getElementById("isActive").checked=true;
+  document.getElementById("colorsContainer").innerHTML="";
   document.getElementById("sizesContainer").innerHTML="";
   document.getElementById("imagePreview").classList.add("hidden");
   document.getElementById("formTitle").textContent="Add New Product";
   document.getElementById("saveButton").textContent="Save Product";
   hideMessage("productMessage");
+
+  addColorChoice();
   addSizeRow();
 }
-
-async function saveProduct(event){
+  async function saveProduct(event){
   event.preventDefault();
 
   const button=document.getElementById("saveButton");
