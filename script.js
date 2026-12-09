@@ -1018,38 +1018,114 @@ document.addEventListener("DOMContentLoaded", async function () {
   ========================================= */
 
   function openSearch() {
-    if (document.querySelector(".venes-search-box")) return;
+  if (document.querySelector(".venes-search-box")) return;
 
-    const box = document.createElement("div");
-    box.className = "venes-search-box";
+  const box = document.createElement("div");
+  box.className = "venes-search-box";
 
-    box.innerHTML = `
-      <div class="search-inner">
+  box.innerHTML = `
+    <div class="search-inner">
+      <div class="search-input-wrap">
         <input id="venes-search-input"
           type="search"
-          placeholder="Search Venes Collection...">
-        <button id="venes-search-close"
-          aria-label="Close search">×</button>
+          placeholder="Search clothes, shoes, bags, perfumes..."
+          autocomplete="off">
+        <button id="venes-search-clear" type="button" aria-label="Clear search">×</button>
       </div>
-    `;
+      <button id="venes-search-close" aria-label="Close search">Close</button>
+    </div>
+    <div class="search-suggestions" id="venes-search-suggestions">
+      <p class="search-label">POPULAR SEARCHES</p>
+      <div class="popular-searches">
+        ${["Shoes", "Bags", "Dresses", "Perfumes", "Accessories"].map(term =>
+          `<button type="button" class="popular-search">${term}</button>`
+        ).join("")}
+      </div>
+    </div>
+  `;
 
-    document.body.appendChild(box);
+  document.body.appendChild(box);
 
-    const input = box.querySelector("#venes-search-input");
+  const input = box.querySelector("#venes-search-input");
+  const clearBtn = box.querySelector("#venes-search-clear");
+  const suggestions = box.querySelector("#venes-search-suggestions");
 
-    input.value = searchTerm;
-    input.focus();
+  input.value = searchTerm;
+  input.focus();
 
-    box.querySelector("#venes-search-close").addEventListener("click", () => {
-      box.remove();
-      renderProducts();
+  function updateSearch() {
+    searchTerm = input.value.trim();
+    clearBtn.style.display = input.value ? "block" : "none";
+    renderProducts();
+
+    if (!searchTerm) {
+      suggestions.innerHTML = `
+        <p class="search-label">POPULAR SEARCHES</p>
+        <div class="popular-searches">
+          ${["Shoes", "Bags", "Dresses", "Perfumes", "Accessories"].map(term =>
+            `<button type="button" class="popular-search">${term}</button>`
+          ).join("")}
+        </div>
+      `;
+      return;
+    }
+
+    const matches = products.filter(product =>
+      [product.name, product.category, product.description]
+        .some(value => String(value || "").toLowerCase().includes(searchTerm.toLowerCase()))
+    ).slice(0, 5);
+
+    suggestions.innerHTML = `<p class="search-label">SUGGESTIONS</p>`;
+
+    if (!matches.length) {
+      suggestions.innerHTML += `<p class="search-empty">No matching products found. Try another search.</p>`;
+      return;
+    }
+
+    const list = document.createElement("div");
+    list.className = "search-suggestion-list";
+
+    matches.forEach(product => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.className = "search-suggestion";
+      item.textContent = product.name;
+      item.addEventListener("click", () => {
+        input.value = product.name;
+        searchTerm = product.name;
+        renderProducts();
+        suggestions.innerHTML = "";
+      });
+      list.appendChild(item);
     });
 
-    input.addEventListener("input", () => {
-      searchTerm = input.value.trim();
-      renderProducts();
-    });
+    suggestions.appendChild(list);
   }
+
+  clearBtn.style.display = input.value ? "block" : "none";
+
+  input.addEventListener("input", updateSearch);
+
+  clearBtn.addEventListener("click", () => {
+    input.value = "";
+    updateSearch();
+    input.focus();
+  });
+
+  suggestions.addEventListener("click", event => {
+    const button = event.target.closest(".popular-search");
+    if (!button) return;
+    input.value = button.textContent;
+    updateSearch();
+  });
+
+  box.querySelector("#venes-search-close").addEventListener("click", () => {
+    box.remove();
+    renderProducts();
+  });
+
+  updateSearch();
+}
 
   /* =========================================
      ACCOUNT
