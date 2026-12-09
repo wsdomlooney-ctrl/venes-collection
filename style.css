@@ -2559,3 +2559,118 @@ footer {
   background: #fffaf6 !important;
   border-top-color: #e3d5cc !important;
 }
+/* VENES COLLECTION - UPGRADED SEARCH */
+.venes-search-box {
+  position: fixed;
+  top: 82px;
+  left: 0;
+  width: 100%;
+  z-index: 9999;
+  background: #fff;
+  padding: 22px 6%;
+  box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+  border-top: 2px solid #70263d;
+}
+
+.search-inner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 900px;
+  margin: auto;
+}
+
+.search-input-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  border: 1px solid #70263d;
+  border-radius: 6px;
+  padding: 0 12px;
+}
+
+#venes-search-input {
+  width: 100%;
+  min-width: 0;
+  padding: 14px 4px;
+  border: 0;
+  outline: none;
+  font-size: 15px;
+  background: transparent;
+}
+
+#venes-search-clear,
+#venes-search-close {
+  border: 0;
+  cursor: pointer;
+  color: #70263d;
+  background: transparent;
+  font-size: 20px;
+}
+
+#venes-search-close {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.search-suggestions {
+  max-width: 900px;
+  margin: 18px auto 0;
+}
+
+.search-label {
+  color: #70263d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  margin-bottom: 10px;
+}
+
+.popular-searches,
+.search-suggestion-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.popular-search,
+.search-suggestion {
+  border: 1px solid #e2d5d9;
+  background: #f8f3f4;
+  color: #70263d;
+  border-radius: 20px;
+  padding: 9px 15px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.popular-search:hover,
+.search-suggestion:hover {
+  background: #70263d;
+  color: #fff;
+}
+
+.search-empty {
+  color: #777;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .venes-search-box {
+    top: 70px;
+    padding: 16px 5%;
+  }
+
+  .search-inner {
+    gap: 7px;
+  }
+
+  #venes-search-input {
+    font-size: 13px;
+  }
+
+  .popular-search,
+  .search-suggestion {
+    padding: 8px 12px;
+  }
+}
