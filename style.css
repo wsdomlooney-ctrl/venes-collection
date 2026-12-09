@@ -154,7 +154,9 @@ SHOP INTRO
 
 .shop-intro {
   text-align: center;
-  padding: 65px 20px 55px;
+  padding: 90px 20px 55px;
+  position: relative;
+  z-index: 1;
 }
 
 .shop-intro h1 {
