@@ -2895,3 +2895,80 @@ footer {
     font-size: 15px !important;
   }
 }
+
+/* VENES PREMIUM PRODUCT CARD UPGRADE */
+
+.product-card {
+  transition: transform 0.3s ease;
+}
+
+.product-card:hover {
+  transform: translateY(-4px);
+}
+
+.product-image {
+  border-radius: 5px;
+  background: #eee4dc;
+}
+
+.product-image img {
+  transition: transform 0.5s ease;
+}
+
+.product-card:hover .product-image img {
+  transform: scale(1.05);
+}
+
+.product-details {
+  padding: 15px 4px 0;
+}
+
+.product-details h3 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: #3d2029;
+  margin-bottom: 8px;
+}
+
+.price {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #70263d;
+}
+
+.bag-button {
+  width: 100%;
+  min-height: 42px;
+  margin-top: 12px;
+  border: 1px solid #70263d;
+  border-radius: 3px;
+  background: transparent;
+  color: #70263d;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  transition: all 0.25s ease;
+}
+
+.bag-button:hover {
+  background: #70263d;
+  color: #fff;
+}
+
+@media (max-width: 650px) {
+  .product-details h3 {
+    font-size: 12px;
+  }
+
+  .price {
+    font-size: 13px;
+  }
+
+  .bag-button {
+    min-height: 38px;
+    font-size: 10px;
+  }
+}
