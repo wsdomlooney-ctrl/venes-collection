@@ -2358,3 +2358,181 @@ VENES COLLECTION — PREMIUM HEADER ICONS
     margin-top: 20px;
   }
 }
+
+/* =========================================
+   VENES COLLECTION — NEW BRAND IDENTITY
+   Burgundy • Cream • Champagne Gold
+========================================= */
+
+:root {
+  --bg: #f7f1eb;
+  --card: #eee4dc;
+  --text: #2d2020;
+  --muted: #796b67;
+  --line: #e3d5cc;
+  --white: #fffdfb;
+  --black: #2d2020;
+  --venes-burgundy: #722f37;
+  --venes-burgundy-dark: #542129;
+  --venes-cream: #f7f1eb;
+  --venes-champagne: #c5a46d;
+}
+
+body {
+  background: var(--venes-cream);
+  color: var(--text);
+}
+
+.header {
+  background: var(--venes-cream);
+  border-bottom-color: var(--line);
+}
+
+.navigation a {
+  color: var(--venes-burgundy-dark);
+}
+
+.navigation a:hover,
+.navigation a[aria-current="page"] {
+  color: var(--venes-burgundy);
+}
+
+.shop-intro .eyebrow,
+.small-title {
+  color: var(--venes-burgundy);
+}
+
+.shop-intro h1,
+.about h2 {
+  color: var(--venes-burgundy-dark);
+}
+
+.shop-intro p {
+  color: var(--muted);
+}
+
+.category {
+  color: #786761;
+}
+
+.category:hover,
+.category.active {
+  color: var(--venes-burgundy);
+  border-bottom: 1px solid var(--venes-champagne);
+}
+
+.product-image {
+  background: #eee4dc;
+}
+
+.product-details h3 {
+  color: var(--venes-burgundy-dark);
+}
+
+.price {
+  color: var(--venes-burgundy);
+}
+
+.bag-button {
+  border-color: #c9b5a9;
+  color: var(--venes-burgundy);
+  background: #fffaf6;
+}
+
+.bag-button:hover {
+  background: var(--venes-burgundy);
+  color: white;
+  border-color: var(--venes-burgundy);
+}
+
+.campaign {
+  background:
+    linear-gradient(90deg, rgba(61,20,29,.82), rgba(91,35,45,.35)),
+    linear-gradient(135deg, #722f37, #9b5960 52%, #c5a46d);
+}
+
+.campaign-button:hover {
+  background: var(--venes-cream);
+  color: var(--venes-burgundy);
+}
+
+.about {
+  background: #efe4dc;
+}
+
+.about-button {
+  background: var(--venes-burgundy);
+  color: white;
+}
+
+.about-button:hover {
+  background: var(--venes-burgundy-dark);
+}
+
+footer {
+  background: #f4ebe4;
+  color: var(--venes-burgundy-dark);
+}
+
+.footer-brand h2,
+.footer-column h3 {
+  color: var(--venes-burgundy);
+}
+
+.footer-brand p,
+.footer-column a {
+  color: #786b65;
+}
+
+.footer-delivery {
+  background: var(--venes-burgundy);
+  color: white;
+  padding: 20px 24px;
+  margin: 0 0 28px;
+  border-radius: 5px;
+}
+
+.footer-delivery p {
+  color: white;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.footer-delivery p + p {
+  margin-top: 5px;
+  opacity: .88;
+}
+
+.product-preview {
+  background: #fffaf6;
+}
+
+.preview-bag-button,
+.checkout-button {
+  background: var(--venes-burgundy);
+  color: white;
+}
+
+.preview-bag-button:hover,
+.checkout-button:hover {
+  background: var(--venes-burgundy-dark);
+}
+
+.cart-panel {
+  background: #fffaf6;
+}
+
+.cart-header h2 {
+  color: var(--venes-burgundy);
+}
+
+@media (max-width: 650px) {
+  .navigation {
+    background: #fffaf6;
+    border-top: 1px solid var(--line);
+  }
+
+  .footer-delivery {
+    padding: 17px;
+  }
+}
