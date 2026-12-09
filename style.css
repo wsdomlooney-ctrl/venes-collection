@@ -2536,3 +2536,24 @@ footer {
     padding: 17px;
   }
 }
+/* VENES — FINAL BUTTON COLOUR FINISH */
+
+.checkout-button,
+.preview-bag-button,
+.about-button {
+  background: #722f37 !important;
+  color: #ffffff !important;
+  border-color: #722f37 !important;
+}
+
+.checkout-button:hover,
+.preview-bag-button:hover,
+.about-button:hover {
+  background: #542129 !important;
+  color: #ffffff !important;
+}
+
+.cart-footer {
+  background: #fffaf6 !important;
+  border-top-color: #e3d5cc !important;
+}
