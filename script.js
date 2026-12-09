@@ -1024,6 +1024,7 @@ document.addEventListener("DOMContentLoaded", async function () {
   box.className = "venes-search-box";
 
   box.innerHTML = `
+  <div class="search-panel">
     <div class="search-inner">
       <div class="search-input-wrap">
         <input id="venes-search-input"
@@ -1032,7 +1033,7 @@ document.addEventListener("DOMContentLoaded", async function () {
           autocomplete="off">
         <button id="venes-search-clear" type="button" aria-label="Clear search">×</button>
       </div>
-      <button id="venes-search-close" aria-label="Close search">Close</button>
+      <button id="venes-search-close" type="button" aria-label="Close search">Close</button>
     </div>
     <div class="search-suggestions" id="venes-search-suggestions">
       <p class="search-label">POPULAR SEARCHES</p>
@@ -1042,8 +1043,8 @@ document.addEventListener("DOMContentLoaded", async function () {
         ).join("")}
       </div>
     </div>
-  `;
-
+  </div>
+`;
   document.body.appendChild(box);
 
   const input = box.querySelector("#venes-search-input");
