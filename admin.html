@@ -1046,6 +1046,100 @@ async function openOrderDetails(orderId){
  <hr><h3 style="color:#b3261e">Danger Zone</h3>
  <button class="danger" id="deleteOrderButton" onclick="deleteOrder()">Delete Order Permanently</button>`;
 }
+   function printOrderInvoice(){
+ if(!activeOrderId)return;
+
+ const printWindow=window.open("","_blank");
+ if(!printWindow){
+  alert("Please allow pop-ups to print the invoice.");
+  return;
+ }
+
+ (async()=>{
+  const [{data:order,error:orderError},{data:items,error:itemError}]=await Promise.all([
+   db.from("orders").select("*").eq("id",activeOrderId).single(),
+   db.from("order_items").select("*").eq("order_id",activeOrderId)
+  ]);
+
+  if(orderError||itemError){
+   printWindow.close();
+   alert("Could not load invoice details.");
+   return;
+  }
+
+  const total=Number(order.total||0);
+  const paid=Number(order.amount_paid||0);
+
+  printWindow.document.write(`
+   <!DOCTYPE html>
+   <html>
+   <head>
+    <title>VENES Collection Invoice</title>
+    <style>
+     body{font-family:Arial,sans-serif;color:#222;padding:35px}
+     h1{color:#70283e;letter-spacing:3px}
+     .top{border-bottom:2px solid #70283e;padding-bottom:15px}
+     table{width:100%;border-collapse:collapse;margin-top:25px}
+     th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+     th{background:#f3eeee}
+     .summary{margin-top:25px;margin-left:auto;width:280px}
+     .summary p{display:flex;justify-content:space-between}
+     .footer{margin-top:45px;text-align:center;color:#777}
+     @media print{button{display:none}}
+    </style>
+   </head>
+   <body>
+    <div class="top">
+     <h1>VENES COLLECTION</h1>
+     <p>Fashion & Lifestyle Store | Accra, Ghana</p>
+     <h2>ORDER INVOICE</h2>
+     <p><strong>Order:</strong> ${escapeHTML(order.order_number||order.id)}</p>
+     <p><strong>Date:</strong> ${escapeHTML(new Date(order.created_at).toLocaleString())}</p>
+    </div>
+
+    <h3>Customer Details</h3>
+    <p><strong>Name:</strong> ${escapeHTML(order.customer_name||"")}</p>
+    <p><strong>Phone:</strong> ${escapeHTML(order.phone||"")}</p>
+    <p><strong>Delivery Address:</strong> ${escapeHTML(order.delivery_address||"")}</p>
+
+    <h3>Items Ordered</h3>
+    <table>
+     <thead>
+      <tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr>
+     </thead>
+     <tbody>
+      ${(items||[]).map(i=>`
+       <tr>
+        <td>${escapeHTML(i.product_name||"")}</td>
+        <td>${escapeHTML(i.size||"—")}</td>
+        <td>${Number(i.quantity)}</td>
+        <td>${money(i.unit_price)}</td>
+        <td>${money(i.line_total)}</td>
+       </tr>`).join("")}
+     </tbody>
+    </table>
+
+    <div class="summary">
+     <p><span>Subtotal</span><strong>${money(order.subtotal)}</strong></p>
+     <p><span>Discount</span><strong>${money(order.discount)}</strong></p>
+     <p><span>Order Total</span><strong>${money(total)}</strong></p>
+     <p><span>Amount Paid</span><strong>${money(paid)}</strong></p>
+     <p><span>Balance Due</span><strong>${money(Math.max(0,total-paid))}</strong></p>
+    </div>
+
+    <div class="footer">
+     <p>Thank you for shopping with VENES Collection.</p>
+     <p>WhatsApp: 055 958 4979</p>
+    </div>
+   </body>
+   </html>
+  `);
+
+  printWindow.document.close();
+  printWindow.focus();
+  printWindow.print();
+ })();
+}
 async function recordPayment(){
  if(!activeOrderId)return;
  const input=document.getElementById("amountPaidInput");
