@@ -994,6 +994,14 @@ async function openOrderDetails(orderId){
  <div class="detail-card"><strong>Name</strong><p>${escapeHTML(order.customer_name)}</p></div>
  <div class="detail-card"><strong>Phone</strong><p>${escapeHTML(order.phone)}</p></div>
  </div>
+ <div style="margin:12px 0 20px">
+  ${(()=>{
+    const phone=String(order.phone||"").replace(/\D/g,"");
+    const number=phone.startsWith("0")?"233"+phone.slice(1):phone.length===9?"233"+phone:phone;
+    const message=encodeURIComponent("Hello "+(order.customer_name||"")+", regarding your VENES Collection order "+(order.order_number||order.id)+".");
+    return number?'<a href="https://wa.me/'+number+'?text='+message+'" target="_blank" rel="noopener noreferrer" style="display:inline-block;background:#168b4b;color:white;padding:12px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Chat with Customer on WhatsApp</a>':'No customer phone number available.';
+  })()}
+</div>
  <div class="detail-card"><strong>Delivery Address</strong><p>${escapeHTML(order.delivery_address)}</p><strong>Customer Notes</strong><p>${escapeHTML(order.notes||"None")}</p></div>
  <h3>Products Ordered</h3>
  <div class="table-wrap"><table><thead><tr><th>Product</th><th>Size</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody>
