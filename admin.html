@@ -374,13 +374,43 @@ button, input, select, textarea {
 <form id="productForm" onsubmit="saveProduct(event)">
 <label>Product Name *</label>
 <input id="productName" required placeholder="e.g. Classic Shirt">
+
 <label>Category *</label>
 <select id="category" required>
-<option value="">Choose category</option>
-<option>Shirts</option><option>T-Shirts</option><option>Jeans</option>
-<option>Trousers</option><option>Hoodies</option><option>Shoes</option>
-<option>Bags</option><option>Accessories</option><option>Other</option>
+  <option value="">Choose category</option>
+
+  <option>Shirts</option>
+  <option>T-Shirts</option>
+  <option>Jeans</option>
+  <option>Trousers</option>
+  <option>Hoodies</option>
+
+  <option>Dresses</option>
+  <option>Skirts</option>
+  <option>Shorts</option>
+  <option>Underwear</option>
+  <option>Panties</option>
+  <option>Nightwear</option>
+
+  <option>Shoes</option>
+  <option>Slippers</option>
+  <option>Heels</option>
+  <option>Sandals</option>
+
+  <option>Bags</option>
+  <option>Glasses</option>
+  <option>Accessories</option>
+  <option>Watches</option>
+  <option>Jewellery</option>
+  <option>Belts</option>
+
+  <option>Perfumes</option>
+  <option>Soaps</option>
+  <option>Beauty &amp; Personal Care</option>
+  <option>Lifestyle</option>
+  <option>Other</option>
 </select>
+
 <label>Price (GH₵) *</label>
 <input id="price" type="number" min="0" step="0.01" required>
 <label>Compare-at Price (GH₵)</label>
@@ -389,12 +419,38 @@ button, input, select, textarea {
 <textarea id="description"></textarea>
 <label>Upload Product Photo</label>
 <input id="imageFile" type="file" accept="image/*">
-<p class="muted small">Maximum file size: 5 MB.</p>
-<label>Or use an Image URL</label>
-<input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
-<div id="imagePreview" class="hidden" style="margin-top:12px">
-<img id="previewImage" alt="Product preview" style="max-width:150px;max-height:150px;object-fit:cover;border-radius:8px">
-</div>
+
+<select id="productCategoryFilter" onchange="filterProducts()">
+  <option value="">All Categories</option>
+
+  <option>Shirts</option>
+  <option>T-Shirts</option>
+  <option>Jeans</option>
+  <option>Trousers</option>
+  <option>Hoodies</option>
+  <option>Dresses</option>
+  <option>Skirts</option>
+  <option>Shorts</option>
+  <option>Underwear</option>
+  <option>Panties</option>
+  <option>Nightwear</option>
+  <option>Shoes</option>
+  <option>Slippers</option>
+  <option>Heels</option>
+  <option>Sandals</option>
+  <option>Bags</option>
+  <option>Glasses</option>
+  <option>Accessories</option>
+  <option>Watches</option>
+  <option>Jewellery</option>
+  <option>Belts</option>
+  <option>Perfumes</option>
+  <option>Soaps</option>
+  <option>Beauty &amp; Personal Care</option>
+  <option>Lifestyle</option>
+  <option>Other</option>
+</select>
+
 <label style="display:flex;gap:8px;align-items:center">
 <input id="isActive" type="checkbox" checked> Product is active and visible
 </label>
