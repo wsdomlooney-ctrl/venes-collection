@@ -1076,16 +1076,103 @@ async function openOrderDetails(orderId){
    <head>
     <title>VENES Collection Invoice</title>
     <style>
-     body{font-family:Arial,sans-serif;color:#222;padding:35px}
-     h1{color:#70283e;letter-spacing:3px}
-     .top{border-bottom:2px solid #70283e;padding-bottom:15px}
-     table{width:100%;border-collapse:collapse;margin-top:25px}
-     th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}
-     th{background:#f3eeee}
-     .summary{margin-top:25px;margin-left:auto;width:280px}
-     .summary p{display:flex;justify-content:space-between}
-     .footer{margin-top:45px;text-align:center;color:#777}
-     @media print{button{display:none}}
+     
+body{
+  font-family:Arial,sans-serif;
+  color:#292526;
+  padding:35px;
+  max-width:900px;
+  margin:0 auto;
+  line-height:1.5;
+  background:#fff;
+}
+.top{
+  border-bottom:3px solid #70283e;
+  padding-bottom:20px;
+  margin-bottom:25px;
+}
+.top img{
+  width:160px;
+  max-height:100px;
+  object-fit:contain;
+  object-position:left center;
+}
+.top p{
+  margin:5px 0;
+  color:#666;
+  font-size:13px;
+}
+.top h2{
+  color:#70283e;
+  letter-spacing:2px;
+  margin:20px 0 10px;
+}
+h3{
+  color:#70283e;
+  margin-top:25px;
+  padding-bottom:7px;
+  border-bottom:1px solid #eadfe2;
+}
+body > p{
+  margin:8px 0;
+  font-size:14px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:18px;
+  font-size:13px;
+}
+th,td{
+  padding:13px 10px;
+  border-bottom:1px solid #e8e2e4;
+  text-align:left;
+}
+th{
+  background:#70283e;
+  color:white;
+  font-weight:bold;
+}
+.summary{
+  margin-top:25px;
+  margin-left:auto;
+  width:320px;
+  max-width:100%;
+  background:#faf7f8;
+  padding:15px 18px;
+  border-radius:8px;
+}
+.summary p{
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+  padding:7px 0;
+  margin:0;
+  border-bottom:1px solid #eadfe2;
+}
+.summary p:last-child{
+  background:#70283e;
+  color:white;
+  padding:13px;
+  margin:12px -8px -5px;
+  border-radius:5px;
+  font-size:16px;
+}
+.footer{
+  margin-top:55px;
+  padding-top:18px;
+  border-top:1px solid #eadfe2;
+  text-align:center;
+  color:#777;
+  font-size:13px;
+}
+@page{margin:15mm}
+@media print{
+  body{padding:0}
+  button{display:none}
+  tr{page-break-inside:avoid}
+}
+
     </style>
    </head>
    <body>
