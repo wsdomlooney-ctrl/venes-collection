@@ -1090,10 +1090,10 @@ async function openOrderDetails(orderId){
    </head>
    <body>
     <div class="top">
-     <h1>VENES COLLECTION</h1>
+<img src="https://wsdomlooney-ctrl.github.io/venes-collection/Venes-logo.png.png" alt="VENES Collection" style="width:150px;height:auto;display:block;margin-bottom:15px">
      <p>Fashion & Lifestyle Store | Accra, Ghana</p>
      <h2>ORDER INVOICE</h2>
-     <p><strong>Order:</strong> ${escapeHTML(order.order_number||order.id)}</p>
+<p><strong>Invoice No:</strong> VC-${escapeHTML(order.order_number||String(order.id).slice(0,8))}</p>
      <p><strong>Date:</strong> ${escapeHTML(new Date(order.created_at).toLocaleString())}</p>
     </div>
 
